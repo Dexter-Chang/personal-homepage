@@ -190,8 +190,9 @@ def render_projects_page(site_content: dict, language: str) -> None:
                 st.caption(get_text(project["tag"], language))
                 st.write(f"**{get_text(project['title'], language)}**")
                 st.write(get_text(project["description"], language))
-                st.write(f"**{'我的角色' if language == 'zh' else 'My role'}**")
-                st.write(get_text(project["role"], language))
+                if project.get("role"):
+                    st.write(f"**{'我的角色' if language == 'zh' else 'My role'}**")
+                    st.write(get_text(project["role"], language))
                 st.caption(" / ".join(project["stack"]))
             with right:
                 for item in project["links"]:
