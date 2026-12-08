@@ -107,12 +107,12 @@ SITE_CONTENT = {
             },
             {
                 "label": {"zh": "API Demo", "en": "API Demo"},
-                "href": "https://github.com/Dexter-Chang/api-integration-workflow-demo",
+                "href": "https://api-integration-workflow-demo.whotiger.com/",
                 "primary": False,
             },
             {
                 "label": {"zh": "Automation Demo", "en": "Automation Demo"},
-                "href": "https://github.com/Dexter-Chang/python-file-web-automation-demo",
+                "href": "https://python-file-web-automation-demo.whotiger.com/",
                 "primary": False,
             },
         ],
@@ -209,6 +209,10 @@ SITE_CONTENT = {
                     "label": {"zh": "GitHub Repo", "en": "GitHub Repo"},
                     "href": "https://github.com/Dexter-Chang/api-integration-workflow-demo",
                 },
+                {
+                    "label": {"zh": "Live Demo", "en": "Live Demo"},
+                    "href": "https://api-integration-workflow-demo.whotiger.com/",
+                },
             ],
         },
         {
@@ -226,6 +230,10 @@ SITE_CONTENT = {
                 {
                     "label": {"zh": "GitHub Repo", "en": "GitHub Repo"},
                     "href": "https://github.com/Dexter-Chang/python-file-web-automation-demo",
+                },
+                {
+                    "label": {"zh": "Live Demo", "en": "Live Demo"},
+                    "href": "https://python-file-web-automation-demo.whotiger.com/",
                 },
             ],
         },
@@ -371,7 +379,7 @@ SITE_CONTENT = {
                             "zh": "查看 API 串接工作流展示",
                             "en": "Explore the API integration workflow demo",
                         },
-                        "href": "https://github.com/Dexter-Chang/api-integration-workflow-demo",
+                        "href": "https://api-integration-workflow-demo.whotiger.com/",
                     },
                     {
                         "label": {"zh": "Automation Demo", "en": "Automation Demo"},
@@ -379,7 +387,7 @@ SITE_CONTENT = {
                             "zh": "查看 Python 自動化展示",
                             "en": "Explore the Python automation workflow demo",
                         },
-                        "href": "https://github.com/Dexter-Chang/python-file-web-automation-demo",
+                        "href": "https://python-file-web-automation-demo.whotiger.com/",
                     },
                 ],
             },
