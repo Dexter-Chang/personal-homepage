@@ -25,10 +25,11 @@ def inject_global_styles() -> None:
     )
 
 
-def section_heading(eyebrow: str, title: str, subtitle: str) -> None:
+def section_heading(eyebrow: str, title: str, subtitle: str = "") -> None:
     st.caption(eyebrow)
     st.subheader(title)
-    st.write(subtitle)
+    if subtitle:
+        st.write(subtitle)
 
 
 def render_site_header(name: str, role: str) -> None:
@@ -92,9 +93,9 @@ def render_home_page(
     st.divider()
 
     section_heading(
-        services["eyebrow"][language],
-        services["title"][language],
-        services["subtitle"][language],
+        get_text(services["eyebrow"], language),
+        get_text(services["title"], language),
+        get_text(services.get("subtitle"), language),
     )
     service_columns = st.columns(3, gap="medium")
     for column, item in zip(service_columns, services["items"], strict=False):
@@ -120,8 +121,9 @@ def render_home_page(
                 st.caption(get_text(project["tag"], language))
                 st.write(f"**{get_text(project['title'], language)}**")
                 st.write(get_text(project["description"], language))
-                st.write(f"**{'你的角色' if language == 'zh' else 'Role'}**")
-                st.write(get_text(project["role"], language))
+                if project.get("role"):
+                    st.write(f"**{'我的角色' if language == 'zh' else 'My role'}**")
+                    st.write(get_text(project["role"], language))
                 st.caption(" / ".join(project["stack"]))
                 for link in project["links"]:
                     st.link_button(get_text(link["label"], language), link["href"], use_container_width=True)
