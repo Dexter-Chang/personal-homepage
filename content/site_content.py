@@ -85,7 +85,7 @@ SITE_CONTENT = {
         "profileLinks": [
             {
                 "label": {"zh": "GitHub", "en": "GitHub"},
-                "href": "https://github.com/joechanx",
+                "href": "https://github.com/Dexter-Chang",
                 "primary": True,
             },
             {
@@ -96,13 +96,23 @@ SITE_CONTENT = {
         ],
         "demoLinks": [
             {
-                "label": {"zh": "API Demo", "en": "API Demo"},
-                "href": "https://api-integration-workflow-demo-production.up.railway.app/",
+                "label": {"zh": "AI 交接案例", "en": "AI Handoff Demo"},
+                "href": "https://github.com/Dexter-Chang/ai-handoff-workflow-demo",
                 "primary": True,
             },
             {
+                "label": {"zh": "OmniFlow", "en": "OmniFlow"},
+                "href": "https://github.com/Dexter-Chang/omniflow-business-sync-demo",
+                "primary": False,
+            },
+            {
+                "label": {"zh": "API Demo", "en": "API Demo"},
+                "href": "https://github.com/Dexter-Chang/api-integration-workflow-demo",
+                "primary": False,
+            },
+            {
                 "label": {"zh": "Automation Demo", "en": "Automation Demo"},
-                "href": "https://python-file-automation-demo-production.up.railway.app/",
+                "href": "https://github.com/Dexter-Chang/python-file-web-automation-demo",
                 "primary": False,
             },
         ],
@@ -150,6 +160,42 @@ SITE_CONTENT = {
         {
             "tag": {"zh": "精選案例", "en": "Featured demo"},
             "title": {
+                "zh": "AI Handoff Workflow Demo",
+                "en": "AI Handoff Workflow Demo",
+            },
+            "description": {
+                "zh": "換 AI 不斷線：把 ChatGPT 做到一半的工作，用交接單交給 Claude 接手，附實際操作截圖與「有交接、沒交接」的對照；另附 Google 表單＋Gemini 自動分類報名、寄確認信的 Apps Script 實測案例。",
+                "en": "Switch AI tools without losing context: a ChatGPT-to-Claude handoff with real screenshots comparing runs with and without a handoff note, plus a tested Apps Script workflow that classifies Google Form sign-ups with Gemini and sends confirmation emails.",
+            },
+            "stack": ["ChatGPT", "Claude", "Google Apps Script", "Gemini API"],
+            "links": [
+                {
+                    "label": {"zh": "GitHub Repo", "en": "GitHub Repo"},
+                    "href": "https://github.com/Dexter-Chang/ai-handoff-workflow-demo",
+                },
+            ],
+        },
+        {
+            "tag": {"zh": "精選案例", "en": "Featured demo"},
+            "title": {
+                "zh": "OmniFlow Business Sync Demo",
+                "en": "OmniFlow Business Sync Demo",
+            },
+            "description": {
+                "zh": "業務資料同步服務：接收工單或潛在客戶資料，驗證後交給 AI 分類，AI 服務失敗時自動改用備用方案，再交給 n8n 工作流程分派，每次執行都留下追蹤紀錄。",
+                "en": "A business data sync service: it validates incoming tickets or leads, classifies them with AI providers (falling back automatically when one fails), hands them to an n8n workflow, and records a trace for every run.",
+            },
+            "stack": ["FastAPI", "n8n", "AI Provider Fallback", "GitHub Actions CI"],
+            "links": [
+                {
+                    "label": {"zh": "GitHub Repo", "en": "GitHub Repo"},
+                    "href": "https://github.com/Dexter-Chang/omniflow-business-sync-demo",
+                },
+            ],
+        },
+        {
+            "tag": {"zh": "精選案例", "en": "Featured demo"},
+            "title": {
                 "zh": "API Integration Workflow Demo",
                 "en": "API Integration Workflow Demo",
             },
@@ -161,11 +207,7 @@ SITE_CONTENT = {
             "links": [
                 {
                     "label": {"zh": "GitHub Repo", "en": "GitHub Repo"},
-                    "href": "https://github.com/joechanx/api-integration-workflow-demo",
-                },
-                {
-                    "label": {"zh": "Live Demo", "en": "Live Demo"},
-                    "href": "https://api-integration-workflow-demo-production.up.railway.app/",
+                    "href": "https://github.com/Dexter-Chang/api-integration-workflow-demo",
                 },
             ],
         },
@@ -183,11 +225,25 @@ SITE_CONTENT = {
             "links": [
                 {
                     "label": {"zh": "GitHub Repo", "en": "GitHub Repo"},
-                    "href": "https://github.com/joechanx/python-file-automation-demo",
+                    "href": "https://github.com/Dexter-Chang/python-file-web-automation-demo",
                 },
+            ],
+        },
+        {
+            "tag": {"zh": "其他作品", "en": "More work"},
+            "title": {
+                "zh": "SecOps Incident Pipeline Demo",
+                "en": "SecOps Incident Pipeline Demo",
+            },
+            "description": {
+                "zh": "以設定檔驅動的 Python 資安事件處理流程：匯入多個來源的模擬事件，統一格式、補上使用者與設備資訊、關聯並去重、依規則評估風險，輸出排好優先順序的事件清單。",
+                "en": "A config-driven Python pipeline that ingests synthetic security events from multiple sources, normalizes and enriches them, correlates related alerts, scores risk, and exports a triaged incident queue.",
+            },
+            "stack": ["Python", "YAML Config", "Data Pipeline", "Security Events"],
+            "links": [
                 {
-                    "label": {"zh": "Live Demo", "en": "Live Demo"},
-                    "href": "https://python-file-automation-demo-production.up.railway.app/",
+                    "label": {"zh": "GitHub Repo", "en": "GitHub Repo"},
+                    "href": "https://github.com/Dexter-Chang/secops-incident-pipeline-demo",
                 },
             ],
         },
@@ -277,7 +333,7 @@ SITE_CONTENT = {
                             "zh": "查看公開專案與程式碼",
                             "en": "Review public repositories and source code",
                         },
-                        "href": "https://github.com/joechanx",
+                        "href": "https://github.com/Dexter-Chang",
                     },
                     {
                         "label": {"zh": "LinkedIn", "en": "LinkedIn"},
@@ -294,12 +350,28 @@ SITE_CONTENT = {
                 "title": {"zh": "Demos", "en": "Demos"},
                 "items": [
                     {
+                        "label": {"zh": "AI 交接案例", "en": "AI Handoff Demo"},
+                        "description": {
+                            "zh": "查看 ChatGPT→Claude 交接與 Apps Script 案例",
+                            "en": "Explore the ChatGPT-to-Claude handoff and Apps Script case",
+                        },
+                        "href": "https://github.com/Dexter-Chang/ai-handoff-workflow-demo",
+                    },
+                    {
+                        "label": {"zh": "OmniFlow", "en": "OmniFlow"},
+                        "description": {
+                            "zh": "查看業務資料同步與 n8n 工作流程",
+                            "en": "Explore the business data sync and n8n workflow demo",
+                        },
+                        "href": "https://github.com/Dexter-Chang/omniflow-business-sync-demo",
+                    },
+                    {
                         "label": {"zh": "API Demo", "en": "API Demo"},
                         "description": {
                             "zh": "查看 API 串接工作流展示",
                             "en": "Explore the API integration workflow demo",
                         },
-                        "href": "https://api-integration-workflow-demo-production.up.railway.app/",
+                        "href": "https://github.com/Dexter-Chang/api-integration-workflow-demo",
                     },
                     {
                         "label": {"zh": "Automation Demo", "en": "Automation Demo"},
@@ -307,7 +379,7 @@ SITE_CONTENT = {
                             "zh": "查看 Python 自動化展示",
                             "en": "Explore the Python automation workflow demo",
                         },
-                        "href": "https://python-file-automation-demo-production.up.railway.app/",
+                        "href": "https://github.com/Dexter-Chang/python-file-web-automation-demo",
                     },
                 ],
             },
