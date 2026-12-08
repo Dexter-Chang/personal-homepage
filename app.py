@@ -54,8 +54,7 @@ def get_selected_note_slug() -> str | None:
 
 
 def open_note(note_slug: str) -> None:
-    st.query_params["note"] = note_slug
-    st.rerun()
+    st.switch_page(PAGES["notes"], query_params={"note": note_slug})
 
 
 def clear_note() -> None:
@@ -65,7 +64,7 @@ def clear_note() -> None:
 
 
 st.set_page_config(
-    page_title="Dexter Chang | Editorial Portfolio",
+    page_title="Dexter Chang｜AI 應用與自動化",
     page_icon="DC",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -124,6 +123,7 @@ def notes_page() -> None:
         tags=get_note_tags(notes),
         open_note=open_note,
         clear_note=clear_note,
+        home_page=PAGES["home"],
     )
 
 
@@ -131,14 +131,18 @@ def about_page() -> None:
     render_about_page(site_content=site_content, language=language)
 
 
-navigation = st.navigation(
-    [
-        st.Page(home_page, title="Home", icon=":material/home:"),
-        st.Page(projects_page, title="Projects", icon=":material/rocket_launch:"),
-        st.Page(notes_page, title="Notes", icon=":material/menu_book:"),
-        st.Page(about_page, title="About", icon=":material/person:"),
-    ],
-    position="top",
-)
+PAGE_TITLES = {
+    "zh": {"home": "首頁", "projects": "作品", "notes": "筆記", "about": "關於"},
+    "en": {"home": "Home", "projects": "Projects", "notes": "Notes", "about": "About"},
+}
+page_titles = PAGE_TITLES[language]
+PAGES = {
+    "home": st.Page(home_page, title=page_titles["home"], icon=":material/home:", url_path="", default=True),
+    "projects": st.Page(projects_page, title=page_titles["projects"], icon=":material/rocket_launch:", url_path="projects"),
+    "notes": st.Page(notes_page, title=page_titles["notes"], icon=":material/menu_book:", url_path="notes"),
+    "about": st.Page(about_page, title=page_titles["about"], icon=":material/person:", url_path="about"),
+}
+
+navigation = st.navigation(list(PAGES.values()), position="top")
 
 navigation.run()

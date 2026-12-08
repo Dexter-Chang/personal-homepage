@@ -1,8 +1,8 @@
 SITE_CONTENT = {
     "seo": {
         "description": {
-            "zh": "Dexter Chang 的個人網站，整合作品展示、技術筆記與 Obsidian 發布內容。",
-            "en": "Dexter Chang's portfolio site for projects, technical notes, and curated Obsidian content.",
+            "zh": "嗨，我是 Dexter。這裡放著我做過的作品和一些筆記。",
+            "en": "Hi, I'm Dexter. Here you'll find things I've built and notes I've written along the way.",
         }
     },
     "profile": {
@@ -12,75 +12,75 @@ SITE_CONTENT = {
             "en": "Editorial Portfolio / Streamlit",
         },
         "heroLead": {
-            "zh": "協助團隊把 API 串接、自動化流程與資料工作流整理成可交付的實作成果。",
-            "en": "Helping teams turn API integrations, automation workflows, and data pipelines into deliverable implementation work.",
+            "zh": "我是 Dexter，以前是 IT 工程師，系統、網路、資安和軟體都做過。現在專心做一件事：把 AI 和自動化變成每天真的用得上的工具。",
+            "en": "I'm Dexter, a former IT engineer who has worked across systems, networking, security, and software. These days I focus on one thing: turning AI and automation into tools people actually use every day.",
         },
         "role": {
-            "zh": "Python 整合與自動化工程師",
-            "en": "Python integration and automation engineer",
+            "zh": "AI 應用與自動化工程師",
+            "en": "AI application and automation engineer",
         },
         "summary": {
-            "zh": "我擅長把分散的需求拆成可實作的流程，處理 API mapping、資料交換、自動化腳本與交付整理，讓成果能被看懂、接手與延伸。",
-            "en": "I break scattered requirements into implementation-ready workflows, covering API mapping, data exchange, automation scripts, and delivery handoff so the result is easier to understand and extend.",
+            "zh": "我習慣先弄清楚問題卡在哪裡，做出一個馬上能用的第一版，再一起慢慢調整。除了把程式寫好，我也會把說明寫清楚，讓之後的人看得懂、接得下去。",
+            "en": "I like to understand where things are really stuck, ship a first version you can use right away, and then refine it together. Beyond writing the code, I write clear explanations so whoever comes next can understand it and carry it forward.",
         },
         "focusCards": [
             {
                 "title": {
-                    "zh": "API 整合",
-                    "en": "API integration",
+                    "zh": "讓 AI 幫上工作",
+                    "en": "Put AI to work",
                 },
                 "description": {
-                    "zh": "第三方服務串接、欄位 mapping 與 webhook 流程整理。",
-                    "en": "Third-party integrations, field mapping, and webhook flow design.",
+                    "zh": "把 ChatGPT、Claude、Gemini 放進日常流程，例如自動分類表單、讓不同 AI 接力完成一件事。",
+                    "en": "Bring ChatGPT, Claude, and Gemini into everyday work, such as sorting form replies automatically or letting different AI tools pick up where another left off.",
                 },
             },
             {
                 "title": {
-                    "zh": "自動化流程",
-                    "en": "Automation workflow",
+                    "zh": "把系統串起來",
+                    "en": "Connect your systems",
                 },
                 "description": {
-                    "zh": "將重複性作業整理成腳本、批次流程與可維護的工具。",
-                    "en": "Turn repetitive tasks into scripts, batch jobs, and maintainable tooling.",
+                    "zh": "讓表單、試算表、客服系統這些服務自動互傳資料，不用再手動複製貼上。",
+                    "en": "Let forms, spreadsheets, and support tools pass data to each other automatically, so nobody has to copy and paste.",
                 },
             },
             {
                 "title": {
-                    "zh": "案例與內容",
-                    "en": "Cases and content",
+                    "zh": "重複工作自動化",
+                    "en": "Automate the repetitive work",
                 },
                 "description": {
-                    "zh": "用作品拆解與技術筆記讓合作方快速理解你的判斷與做法。",
-                    "en": "Use case studies and notes to make your decisions and implementation style easy to evaluate.",
+                    "zh": "每天手動整理的檔案和報表，改成按一下就完成。",
+                    "en": "Files and reports you tidy up by hand every day, done with a single click.",
                 },
             },
         ],
         "availability": {
-            "zh": "目前可承接 API integration、自動化腳本、資料工作流優化，以及以作品與內容呈現技術能力的網站整理。",
-            "en": "Available for API integration, automation scripts, data workflow optimization, and technical portfolio websites that present delivery work clearly.",
+            "zh": "目前人在台灣，可以遠端合作，兼職或接案都歡迎。",
+            "en": "I'm based in Taiwan and work remotely. Part-time roles and freelance projects are both welcome.",
         },
         "locationLabel": {
             "zh": "地區",
             "en": "Location",
         },
         "workType": {
-            "zh": "可承接自由接案",
-            "en": "Open to freelance work",
+            "zh": "可遠端合作",
+            "en": "Open to remote work",
         },
         "location": "Taiwan",
         "heroBadges": [
+            "AI Workflows",
             "API Integration",
-            "Automation Workflow",
-            "Backend Delivery",
-            "Knowledge Publishing",
+            "Automation",
+            "Clear Documentation",
         ],
         "profileLinksTitle": {
-            "zh": "快速認識我",
-            "en": "Profile links",
+            "zh": "認識我",
+            "en": "About me",
         },
         "demoLinksTitle": {
-            "zh": "直接看作品",
-            "en": "See the work",
+            "zh": "看看我的作品",
+            "en": "See my work",
         },
         "profileLinks": [
             {
@@ -120,38 +120,38 @@ SITE_CONTENT = {
     "services": {
         "eyebrow": {"zh": "服務項目", "en": "Services"},
         "title": {
-            "zh": "目前可協助的核心方向",
-            "en": "Core areas I can help with",
+            "zh": "我可以幫你做什麼",
+            "en": "How I can help",
         },
         "items": [
             {
                 "number": "01",
-                "title": {"zh": "API 串接與系統同步", "en": "API integration and system sync"},
+                "title": {"zh": "把 AI 用進工作流程", "en": "Bring AI into your workflow"},
                 "description": {
-                    "zh": "整合第三方服務、設計 webhook 流程、整理 request/response mapping，讓資料交換更穩定。",
-                    "en": "Integrate third-party services, design webhook flows, and structure request/response mapping for more stable data exchange.",
+                    "zh": "找出工作中適合交給 AI 的部分、設計好流程，並教你和團隊怎麼用、怎麼檢查 AI 給的結果。",
+                    "en": "Find the parts of your work that suit AI, design the workflow, and teach you and your team how to use it and how to check what the AI gives back.",
                 },
             },
             {
                 "number": "02",
                 "title": {
-                    "zh": "自動化流程與資料工作流",
-                    "en": "Automation workflows and data pipelines",
+                    "zh": "系統串接",
+                    "en": "Connect your systems",
                 },
                 "description": {
-                    "zh": "把重複作業整理成可持續執行的腳本與流程，包含清理、轉換、匯出與批次任務。",
-                    "en": "Turn repetitive operations into maintainable scripts and workflows, including cleanup, transformation, exports, and batch jobs.",
+                    "zh": "把你在用的服務接起來、資料自動同步；出錯時會留下紀錄，方便追查。",
+                    "en": "Link up the services you already use so data syncs on its own, with a log to trace things when something goes wrong.",
                 },
             },
             {
                 "number": "03",
                 "title": {
-                    "zh": "內容型技術網站與案例呈現",
-                    "en": "Content-driven technical websites and case presentation",
+                    "zh": "自動化小工具",
+                    "en": "Small automation tools",
                 },
                 "description": {
-                    "zh": "協助把作品、實作思路與技術筆記整理成清楚的品牌入口，適合接案型個人網站。",
-                    "en": "Package projects, implementation thinking, and technical notes into a clear personal brand entry point for freelance work.",
+                    "zh": "把重複的整理、轉檔、報表工作做成小工具，附上清楚的使用說明。",
+                    "en": "Turn repetitive cleanup, file conversion, and reporting into small tools, with clear instructions on how to use them.",
                 },
             },
         ],
@@ -160,7 +160,7 @@ SITE_CONTENT = {
         {
             "tag": {"zh": "精選案例", "en": "Featured demo"},
             "title": {
-                "zh": "AI Handoff Workflow Demo",
+                "zh": "AI 交接流程示範",
                 "en": "AI Handoff Workflow Demo",
             },
             "description": {
@@ -178,7 +178,7 @@ SITE_CONTENT = {
         {
             "tag": {"zh": "精選案例", "en": "Featured demo"},
             "title": {
-                "zh": "OmniFlow Business Sync Demo",
+                "zh": "OmniFlow 業務資料同步",
                 "en": "OmniFlow Business Sync Demo",
             },
             "description": {
@@ -196,12 +196,12 @@ SITE_CONTENT = {
         {
             "tag": {"zh": "精選案例", "en": "Featured demo"},
             "title": {
-                "zh": "API Integration Workflow Demo",
+                "zh": "API 串接流程示範",
                 "en": "API Integration Workflow Demo",
             },
             "description": {
-                "zh": "以 Python 與 FastAPI 展示第三方 API 串接流程，包含 request handling、response mapping、webhook flow 與驗證邏輯。",
-                "en": "A Python and FastAPI demo focused on third-party API integration, request handling, response mapping, webhook flow, and validation logic.",
+                "zh": "模擬付款完成後的常見流程：串接綠界（ECPay）測試環境，付款結果傳回來後，系統更新訂單狀態，再自動通知團隊。可以直接在網頁上試試看。",
+                "en": "A common after-payment flow: it connects to the ECPay test environment, updates the order status when the payment result comes back, and notifies the team automatically. You can try it right in the browser.",
             },
             "stack": ["Python", "FastAPI", "Webhook", "Validation"],
             "links": [
@@ -218,12 +218,12 @@ SITE_CONTENT = {
         {
             "tag": {"zh": "精選案例", "en": "Featured demo"},
             "title": {
-                "zh": "Python File Automation Demo",
+                "zh": "檔案自動化工具",
                 "en": "Python File Automation Demo",
             },
             "description": {
-                "zh": "展示檔案與資料流程自動化能力，涵蓋批次整理、清理、合併與輸出報表等常見 automation 類型需求。",
-                "en": "A demo that shows file and data workflow automation, including batch cleanup, merging, transformation, and reporting tasks.",
+                "zh": "把格式亂七八糟的 Excel、CSV 整理乾淨：統一欄位、去掉重複、挑出缺資料的那幾筆，最後匯出報表；也能順便抓公開網頁上的資料。不懂程式的人也能在網頁上操作。",
+                "en": "Cleans up messy Excel and CSV files: it standardizes columns, removes duplicates, flags rows with missing data, and exports a report. It can also pull data from public web pages. No coding needed: it all runs in the browser.",
             },
             "stack": ["Python", "CSV / Excel", "Data Processing", "Automation"],
             "links": [
@@ -240,7 +240,7 @@ SITE_CONTENT = {
         {
             "tag": {"zh": "其他作品", "en": "More work"},
             "title": {
-                "zh": "SecOps Incident Pipeline Demo",
+                "zh": "資安事件處理流程",
                 "en": "SecOps Incident Pipeline Demo",
             },
             "description": {
@@ -291,49 +291,49 @@ SITE_CONTENT = {
     "about": {
         "sectionLabel": {"zh": "合作方式", "en": "How I work"},
         "title": {
-            "zh": "以交付、維護與內容表達為核心的合作方式",
-            "en": "A delivery-focused approach that values maintainability and clear communication",
+            "zh": "我怎麼做事",
+            "en": "How I work",
         },
         "subtitle": {
-            "zh": "這個版本的網站不只是自我介紹，也是一個內容平台，用來展示實作能力、案例思路與知識輸出。",
-            "en": "This version of the site is not just an introduction. It is also a content platform for showing implementation ability, project reasoning, and knowledge sharing.",
+            "zh": "跟我合作，大概會是這個樣子。",
+            "en": "Here's roughly what working with me looks like.",
         },
         "paragraphs": [
             {
-                "zh": "我傾向先把需求拆成可交付的第一版，再設計資料流、例外處理與後續擴充方式，避免一開始就做過度複雜的解法。",
-                "en": "I prefer scoping work into a deliverable first version, then shaping data flow, error handling, and expansion paths without overcomplicating the first step.",
+                "zh": "我會先問清楚你想解決什麼，做出能用的第一版，確認方向對了再慢慢加功能。比起一開始就做得很複雜，我更在意它能不能真的幫上忙。",
+                "en": "I start by asking what you actually want to solve, build a first version that works, and add features once we know the direction is right. I care more about whether it really helps than about making it impressive on day one.",
             },
             {
-                "zh": "當網站加入筆記內容後，案例與文章可以互相支撐，讓訪客不只看到作品連結，也能看到你如何思考與拆解問題。",
-                "en": "When the site includes notes, projects and articles reinforce each other so visitors can see not only demos, but also how you reason through implementation problems.",
+                "zh": "當過 IT 工程師，我習慣把事情記錄清楚。所以除了程式，我也會留下說明文件和交接紀錄，讓你或下一個接手的人都看得懂。",
+                "en": "Working in IT taught me to write things down. Along with the code, I leave documentation and handoff notes so you, or whoever picks it up next, can follow along.",
             },
         ],
         "focuses": [
             {
-                "zh": "適合中小型 API integration、automation workflow 與內部工具流程整理",
-                "en": "Best fit for small and medium API integration, automation workflow, and internal tooling projects",
+                "zh": "想把 AI 用在工作上，但不知道從哪裡開始",
+                "en": "You want to use AI at work but aren't sure where to start",
             },
             {
-                "zh": "優先交付可用版本，再逐步擴充",
-                "en": "Prioritize a usable first version, then expand iteratively",
+                "zh": "有重複的手動作業，想改成自動化",
+                "en": "You have repetitive manual tasks you'd like to automate",
             },
             {
-                "zh": "重視文件、handoff 與後續維護性",
-                "en": "Care about documentation, handoff, and long-term maintainability",
+                "zh": "需要把幾個系統或服務串起來",
+                "en": "You need a few systems or services to work together",
             },
         ],
     },
     "contact": {
-        "title": {"zh": "連結入口", "en": "Quick links"},
-        "heading": {"zh": "個人頁面與作品入口", "en": "Profile and demo links"},
+        "title": {"zh": "聯絡", "en": "Contact"},
+        "heading": {"zh": "想多認識我", "en": "Get to know me"},
         "description": {
-            "zh": "先從 GitHub、LinkedIn 與作品入口快速認識背景，再用文章內容了解實作細節與技術判斷。",
-            "en": "Start with GitHub, LinkedIn, and demo links for a quick overview, then use the notes to understand implementation details and technical judgment.",
+            "zh": "可以到 GitHub 看程式碼、到 LinkedIn 看經歷。有合作想法，歡迎在 LinkedIn 傳訊息給我。",
+            "en": "Browse my code on GitHub or my background on LinkedIn. If you'd like to work together, send me a message on LinkedIn.",
         },
         "groups": [
             {
                 "key": "profile",
-                "title": {"zh": "Profile", "en": "Profile"},
+                "title": {"zh": "關於我", "en": "About me"},
                 "items": [
                     {
                         "label": {"zh": "GitHub", "en": "GitHub"},
@@ -355,7 +355,7 @@ SITE_CONTENT = {
             },
             {
                 "key": "demo",
-                "title": {"zh": "Demos", "en": "Demos"},
+                "title": {"zh": "作品", "en": "Work"},
                 "items": [
                     {
                         "label": {"zh": "AI 交接案例", "en": "AI Handoff Demo"},

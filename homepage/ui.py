@@ -73,7 +73,7 @@ def render_home_page(
         )
         st.caption(" / ".join(profile["heroBadges"]))
 
-        st.write("**核心方向**" if language == "zh" else "**Focus**")
+        st.write("**我在做的事**" if language == "zh" else "**What I do**")
         for item in profile["focusCards"]:
             st.write(f"- {get_text(item['title'], language)}: {get_text(item['description'], language)}")
 
@@ -109,14 +109,14 @@ def render_home_page(
 
     section_heading(
         "作品集" if language == "zh" else "Portfolio",
-        "精選展示專案" if language == "zh" else "Featured Projects",
-        "展示可交付、可擴充與可說明的實作能力"
+        "我做過的東西" if language == "zh" else "Things I've built",
+        "每個作品都附上原始碼，其中兩個可以直接在網頁上試用。"
         if language == "zh"
-        else "Projects that show deliverable, explainable, and expandable implementation work.",
+        else "Every project comes with its source code, and two of them you can try right in your browser.",
     )
     project_columns = st.columns(2, gap="medium")
-    for column, project in zip(project_columns, site_content["projects"], strict=False):
-        with column:
+    for index, project in enumerate(site_content["projects"]):
+        with project_columns[index % 2]:
             with st.container(border=True):
                 st.caption(get_text(project["tag"], language))
                 st.write(f"**{get_text(project['title'], language)}**")
@@ -131,17 +131,17 @@ def render_home_page(
     st.divider()
 
     section_heading(
-        "知識內容" if language == "zh" else "Knowledge",
-        "最新發布筆記" if language == "zh" else "Latest notes",
-        "把實作經驗拆解成可閱讀、可分享的內容。"
+        "筆記" if language == "zh" else "Notes",
+        "最近寫的筆記" if language == "zh" else "Recent notes",
+        "做專案時學到的事，整理成文章分享。"
         if language == "zh"
-        else "Turn implementation experience into readable, shareable notes.",
+        else "Things I learned while building, written up to share.",
     )
     if not notes:
         st.info(
-            "目前還沒有公開筆記，可先執行同步腳本匯入 Obsidian 內容。"
+            "目前還沒有公開的筆記。"
             if language == "zh"
-            else "No notes yet. Run the sync script to import curated Obsidian content."
+            else "No notes published yet."
         )
     else:
         note_columns = st.columns(min(3, len(notes)), gap="medium")
@@ -180,10 +180,10 @@ def render_home_page(
 def render_projects_page(site_content: dict, language: str) -> None:
     section_heading(
         "作品集" if language == "zh" else "Portfolio",
-        "案例與可交付成果" if language == "zh" else "Projects",
-        "用案例說明你做了什麼、怎麼做，以及成果能如何延伸。"
+        "我做過的東西" if language == "zh" else "Things I've built",
+        "每個作品做了什麼、用了哪些工具。點進去可以看原始碼，有些還能直接試用。"
         if language == "zh"
-        else "Use projects to show what you built, how you approached it, and how the result can extend further.",
+        else "What each project does and what it's built with. Open one to read the code, and some you can try live.",
     )
     for project in site_content["projects"]:
         with st.container(border=True):
@@ -210,6 +210,7 @@ def render_notes_page(
     tags: list[str],
     open_note,
     clear_note,
+    home_page=None,
 ) -> None:
     if selected_note:
         st.subheader(selected_note.title)
@@ -223,24 +224,25 @@ def render_notes_page(
             if st.button("返回列表" if language == "zh" else "Back to list", use_container_width=True):
                 clear_note()
         with action_right:
-            st.page_link("app.py", label="Home", icon=":material/home:")
+            if home_page is not None:
+                st.page_link(home_page, label="回首頁" if language == "zh" else "Home", icon=":material/home:")
         st.divider()
         st.markdown(selected_note.rendered_body, unsafe_allow_html=True)
         return
 
     section_heading(
-        "知識內容" if language == "zh" else "Knowledge",
+        "筆記" if language == "zh" else "Notes",
         "筆記與文章" if language == "zh" else "Notes",
-        "整理來自 Obsidian 發布資料夾的內容。"
+        "做專案時學到的事。"
         if language == "zh"
-        else "Published notes synced from the Obsidian publishing workflow.",
+        else "Things I learned while building.",
     )
 
     if not notes:
         st.info(
-            "目前沒有可顯示的筆記，請先把整理好的內容同步到 content/notes。"
+            "目前還沒有公開的筆記。"
             if language == "zh"
-            else "No notes are available yet. Sync curated content into content/notes first."
+            else "No notes published yet."
         )
         return
 
@@ -307,12 +309,12 @@ def render_about_page(site_content: dict, language: str) -> None:
                 st.write(get_text(paragraph, language))
     with right:
         with st.container(border=True):
-            st.write("**適合案型**" if language == "zh" else "**Good fit**")
+            st.write("**適合找我的情況**" if language == "zh" else "**When I can help**")
             for focus in about["focuses"]:
                 st.write(f"- {get_text(focus, language)}")
 
             st.write("")
-            st.write("**聯絡入口**" if language == "zh" else "**Links**")
+            st.write("**想多認識我**" if language == "zh" else "**Get to know me**")
             for group in contact["groups"]:
                 st.caption(get_text(group["title"], language))
                 for item in group["items"]:
