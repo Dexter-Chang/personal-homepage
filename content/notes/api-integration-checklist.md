@@ -1,6 +1,6 @@
 ---
-title: API integration checklist for freelance delivery
-summary: 將第三方 API 串接需求拆成 request schema、mapping、retries、monitoring 與 handoff 文件，避免只做 demo 而缺少可交付性。
+title: 接 API 串接案子前，我會先確認的五件事
+summary: demo 跑得動只是開始。這是我動手寫程式前會先問清楚的五件事，讓成果真的能交出去，別人也接得下去。
 date: 2026-03-30
 slug: api-integration-checklist
 lang: zh
@@ -10,16 +10,14 @@ tags:
   - delivery
 ---
 
-# API integration checklist
+# 接 API 串接案子前，我會先確認的五件事
 
-當我在整理接案型 API 串接需求時，通常會先把重點分成幾個面向：
+API 串接最常見的狀況是：demo 的時候一切順利，一上線就出問題。所以我在寫程式之前，會先把下面五件事問清楚。
 
-1. request / response schema 是否已經穩定。
-2. 欄位 mapping、null handling 與 validation boundary 在哪裡。
-3. timeout、retry、logging 與 webhook replay 要怎麼做。
-4. demo 與 production 的差異有哪些。
-5. 交付後別人是否能延續維護。
+1. **雙方要傳的資料格式定了沒？** 對方會送哪些欄位、我要回什麼，先確定下來。格式一直變，程式就得一直改。
+2. **欄位怎麼對應、缺資料怎麼辦？** 對方叫 `customer_name`，我們的系統叫「客戶名稱」，要先對好。遇到空值或格式錯誤的資料，也要先決定是直接擋下，還是先收下再標記。
+3. **對方沒回應或重複通知時怎麼辦？** 要等多久才算失敗、要不要重試、每一步做了什麼，都要留下紀錄。像付款結果的通知，對方可能送兩次，系統不能因此把同一筆訂單處理兩遍。
+4. **展示版和正式版差在哪？** 測試環境的金鑰、網址、資料量都和正式環境不同，上線前哪些地方一定要換，要先列出來。
+5. **交出去之後，別人接得下去嗎？** 設定放在哪裡、出錯時去哪裡看紀錄、怎麼重新執行，我都會寫進說明文件。
 
-如果網站要把作品展示成真正的品牌資產，這些判斷最好能寫成文章，而不是只留在程式碼裡。
-
-接著也可以延伸閱讀 [[obsidian-streamlit-publishing|Obsidian 發布流程整理]]，把內部筆記整理成可公開內容。
+在我的 [API 串接流程示範](https://api-integration-workflow-demo.whotiger.com/) 裡，可以看到其中幾項的實際做法：串接綠界測試環境，付款結果傳回來後更新訂單狀態，並把每一次事件都記錄下來。
