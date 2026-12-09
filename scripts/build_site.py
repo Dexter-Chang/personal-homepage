@@ -264,7 +264,7 @@ def render_index(notes: list[Note]) -> str:
   <h1>嗨，我是 Dexter</h1>
   <p class="lead">{esc(zh(profile["heroLead"]))}</p>
   <p class="lead">{esc(zh(profile["summary"]))}{esc(zh(profile["availability"]))}</p>
-  <div class="btns"><a class="btn pri" href="#work">{esc(zh(profile["demoLinksTitle"]))}</a><a class="btn sec" href="{esc(linkedin_href())}">LinkedIn 聯絡我</a></div>
+  <div class="btns"><a class="btn pri" href="#work">{esc(zh(profile["demoLinksTitle"]))}</a><a class="btn sec" href="mailto:{esc(contact["email"])}">寫信給我</a></div>
 </div></div></header>
 
 <section aria-labelledby="doing-title"><div class="wrap">

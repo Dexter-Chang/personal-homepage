@@ -328,8 +328,8 @@ SITE_CONTENT = {
         "heading": {"zh": "想多認識我", "en": "Get to know me"},
         "email": "dexter@whotiger.com",
         "description": {
-            "zh": "可以到 GitHub 看程式碼、到 LinkedIn 看經歷。有合作想法，歡迎寄信到 dexter@whotiger.com，或在 LinkedIn 傳訊息給我。",
-            "en": "Browse my code on GitHub or my background on LinkedIn. If you'd like to work together, email me at dexter@whotiger.com or send me a message on LinkedIn.",
+            "zh": "可以到 GitHub 看程式碼、到 LinkedIn 看經歷。有合作想法或問題，歡迎寄信到 dexter@whotiger.com，我會盡快回覆。",
+            "en": "Browse my code on GitHub or my background on LinkedIn. If you'd like to work together, email me at dexter@whotiger.com and I'll get back to you soon.",
         },
         "groups": [
             {
