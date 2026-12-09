@@ -301,7 +301,7 @@ def render_index(notes: list[Note]) -> str:
   <div class="contact">
     <h2 id="contact-title">{esc(zh(contact["heading"]))}</h2>
     <p>{esc(zh(contact["description"]))}</p>
-    <div class="btns"><a class="btn pri" href="{esc(linkedin_href())}">LinkedIn</a><a class="btn sec" href="{esc(github_href())}">GitHub</a></div>
+    <div class="btns"><a class="btn pri" href="mailto:{esc(contact["email"])}">寫信給我</a><a class="btn sec" href="{esc(linkedin_href())}">LinkedIn</a><a class="btn sec" href="{esc(github_href())}">GitHub</a></div>
   </div>
 </div></section>
 </main>"""
