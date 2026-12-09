@@ -1,0 +1,387 @@
+"""把網站內容建置成靜態 HTML。
+
+來源：
+    content/site_content.py   首頁文字（只取中文 zh）
+    content/notes/*.md        筆記（frontmatter + Markdown；draft: true 不發布）
+    web/                      樣式與 favicon
+    public/avatar.jpg, public/og-image.png  照片與分享預覽圖
+
+輸出到 dist/（不進 git，Docker 建置時產生）：
+    index.html、notes/<slug>/index.html、404.html、assets/、robots.txt、sitemap.xml
+另外輸出 build/redirects.caddy：舊 Streamlit 網址的轉址規則（不公開，由 Caddyfile 匯入）
+
+用法：
+    python scripts/build_site.py
+"""
+
+from __future__ import annotations
+
+import html
+import re
+import shutil
+import sys
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+
+import markdown
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from content.site_content import SITE_CONTENT
+
+SITE_URL = "https://dexter.whotiger.com"
+SITE_TITLE = "Dexter Chang｜AI 應用與自動化"
+NOTES_DIR = ROOT / "content" / "notes"
+WEB_DIR = ROOT / "web"
+PUBLIC_DIR = ROOT / "public"
+DIST_DIR = ROOT / "dist"
+REDIRECTS_FILE = ROOT / "build" / "redirects.caddy"
+LANG = "zh"
+SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+
+@dataclass
+class Note:
+    """一篇筆記的中繼資料與內文。"""
+
+    slug: str
+    title: str
+    summary: str
+    date: date
+    tags: list[str] = field(default_factory=list)
+    body_html: str = ""
+
+
+def esc(text: str) -> str:
+    """跳脫 HTML 特殊字元（含引號，可放進屬性值）。"""
+    return html.escape(text, quote=True)
+
+
+def zh(value: dict[str, str] | str) -> str:
+    """取中文文字；值本身是字串時直接回傳。"""
+    if isinstance(value, str):
+        return value
+    return value[LANG]
+
+
+def parse_frontmatter(text: str, source: Path) -> tuple[dict[str, str | list[str]], str]:
+    """解析筆記開頭的 frontmatter（只支援 `key: value` 與 `  - item` 清單）。
+
+    Args:
+        text: 整份 Markdown 文字。
+        source: 檔案路徑，用於錯誤訊息。
+
+    Returns:
+        (中繼資料, 內文 Markdown)。
+
+    Raises:
+        ValueError: 沒有 frontmatter 或格式不符。
+    """
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        raise ValueError(f"{source}: 缺少 frontmatter")
+    meta: dict[str, str | list[str]] = {}
+    current_list: list[str] | None = None
+    for index, line in enumerate(lines[1:], start=1):
+        if line.strip() == "---":
+            return meta, "\n".join(lines[index + 1 :])
+        if line.startswith("  - ") and current_list is not None:
+            current_list.append(line[4:].strip())
+            continue
+        key, sep, value = line.partition(":")
+        if not sep:
+            raise ValueError(f"{source}: 無法解析 frontmatter 第 {index + 1} 行")
+        value = value.strip()
+        if value:
+            meta[key.strip()] = value
+            current_list = None
+        else:
+            current_list = []
+            meta[key.strip()] = current_list
+    raise ValueError(f"{source}: frontmatter 沒有結尾的 ---")
+
+
+def load_notes() -> list[Note]:
+    """讀取已發布的筆記，依日期新到舊排序。"""
+    md = markdown.Markdown(extensions=["fenced_code", "tables", "sane_lists"])
+    notes: list[Note] = []
+    for path in sorted(NOTES_DIR.glob("*.md")):
+        meta, body = parse_frontmatter(path.read_text(encoding="utf-8"), path)
+        if str(meta.get("draft", "false")).lower() == "true":
+            continue
+        slug = str(meta["slug"])
+        if not SLUG_PATTERN.match(slug):
+            raise ValueError(f"{path}: slug 格式不符：{slug}")
+        if "[[" in body:
+            raise ValueError(f"{path}: 含 Obsidian 內部連結 [[...]]，靜態版不支援")
+        title = str(meta["title"])
+        # 內文第一行若是與標題相同的 H1，由頁面標題取代，避免重複
+        body = re.sub(rf"^\s*#\s+{re.escape(title)}\s*\n", "", body, count=1)
+        md.reset()
+        tags = meta.get("tags", [])
+        notes.append(
+            Note(
+                slug=slug,
+                title=title,
+                summary=str(meta["summary"]),
+                date=date.fromisoformat(str(meta["date"])),
+                tags=list(tags) if isinstance(tags, list) else [str(tags)],
+                body_html=md.convert(body),
+            )
+        )
+    slugs = [note.slug for note in notes]
+    if len(slugs) != len(set(slugs)):
+        raise ValueError("筆記 slug 重複")
+    return sorted(notes, key=lambda note: note.date, reverse=True)
+
+
+def head(title: str, description: str, path: str, og_type: str = "website") -> str:
+    """產生 <head>，含 description、og 與 twitter 分享標籤。"""
+    url = f"{SITE_URL}{path}"
+    image = f"{SITE_URL}/assets/og-image.png"
+    return f"""<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(description)}">
+<link rel="canonical" href="{esc(url)}">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17191c" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="{og_type}">
+<meta property="og:site_name" content="Dexter Chang">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(description)}">
+<meta property="og:url" content="{esc(url)}">
+<meta property="og:image" content="{image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dexter Chang｜AI 應用與自動化工程師">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(description)}">
+<meta name="twitter:image" content="{image}">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&amp;display=swap">
+<link rel="stylesheet" href="/assets/style.css">
+</head>"""
+
+
+def nav(prefix: str) -> str:
+    """頁首導覽；prefix 在首頁是空字串，在筆記頁是 "/"。"""
+    return f"""<nav class="site-nav" aria-label="主要導覽"><div class="wrap">
+  <a class="brand" href="/">{esc(SITE_CONTENT["profile"]["name"])}</a>
+  <div class="links"><a href="{prefix}#work">作品</a><a href="{prefix}#notes">筆記</a><a href="{prefix}#contact">聯絡</a></div>
+</div></nav>"""
+
+
+def footer() -> str:
+    year = date.today().year
+    return f'<footer><div class="wrap">© {year} {esc(SITE_CONTENT["profile"]["name"])}</div></footer>'
+
+
+def page(title: str, description: str, path: str, body: str, og_type: str = "website") -> str:
+    return f"""<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+{head(title, description, path, og_type)}
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+{body}
+{footer()}
+</body>
+</html>
+"""
+
+
+def linkedin_href() -> str:
+    for item in SITE_CONTENT["profile"]["profileLinks"]:
+        if "linkedin.com" in item["href"]:
+            return item["href"]
+    raise ValueError("site_content 缺少 LinkedIn 連結")
+
+
+def github_href() -> str:
+    for item in SITE_CONTENT["profile"]["profileLinks"]:
+        if item["href"].rstrip("/") == "https://github.com/Dexter-Chang":
+            return item["href"]
+    raise ValueError("site_content 缺少 GitHub 個人頁連結")
+
+
+def render_index(notes: list[Note]) -> str:
+    profile = SITE_CONTENT["profile"]
+    services = SITE_CONTENT["services"]
+    about = SITE_CONTENT["about"]
+    contact = SITE_CONTENT["contact"]
+
+    focus_cards = "".join(
+        f'<article class="card"><h3>{esc(zh(c["title"]))}</h3><p>{esc(zh(c["description"]))}</p></article>'
+        for c in profile["focusCards"]
+    )
+    service_cards = "".join(
+        f'<article class="card"><h3>{esc(zh(s["title"]))}</h3><p>{esc(zh(s["description"]))}</p></article>'
+        for s in services["items"]
+    )
+
+    project_cards = []
+    for project in SITE_CONTENT["projects"]:
+        live = next((l["href"] for l in project["links"] if zh(l["label"]) == "Live Demo"), None)
+        repo = next((l["href"] for l in project["links"] if "github.com" in l["href"]), None)
+        buttons = []
+        if live:
+            buttons.append(f'<a class="btn pri" href="{esc(live)}">線上試用</a>')
+        if repo:
+            buttons.append(f'<a class="btn sec" href="{esc(repo)}">看原始碼</a>')
+        chip = '<span class="chip">可線上試用</span>' if live else ""
+        project_cards.append(
+            f'<article class="card">{chip}<h3>{esc(zh(project["title"]))}</h3>'
+            f'<p>{esc(zh(project["description"]))}</p>'
+            f'<div class="meta">{esc(" · ".join(project["stack"]))}</div>'
+            f'<div class="btns">{"".join(buttons)}</div></article>'
+        )
+
+    note_cards = "".join(
+        f'<article class="card"><h3><a href="/notes/{n.slug}/">{esc(n.title)}</a></h3>'
+        f"<p>{esc(n.summary)}</p>"
+        f'<div class="meta"><time datetime="{n.date.isoformat()}">{n.date.isoformat()}</time></div>'
+        f'<div class="btns"><a class="btn sec" href="/notes/{n.slug}/" aria-label="閱讀文章：{esc(n.title)}">閱讀文章</a></div></article>'
+        for n in notes
+    )
+
+    paragraphs = "".join(f"<p>{esc(zh(p))}</p>" for p in about["paragraphs"])
+    focuses = "".join(f"<li>{esc(zh(f))}</li>" for f in about["focuses"])
+
+    body = f"""{nav("")}
+<main id="main">
+<header class="hero"><div class="wrap"><div class="hero-card">
+  <img src="/assets/avatar.jpg" width="400" height="400" alt="Dexter 的照片">
+  <p class="role">{esc(zh(profile["role"]))}</p>
+  <h1>嗨，我是 Dexter</h1>
+  <p class="lead">{esc(zh(profile["heroLead"]))}</p>
+  <p class="lead">{esc(zh(profile["summary"]))}{esc(zh(profile["availability"]))}</p>
+  <div class="btns"><a class="btn pri" href="#work">{esc(zh(profile["demoLinksTitle"]))}</a><a class="btn sec" href="{esc(linkedin_href())}">LinkedIn 聯絡我</a></div>
+</div></div></header>
+
+<section aria-labelledby="doing-title"><div class="wrap">
+  <h2 id="doing-title">我在做的事</h2>
+  <div class="grid">{focus_cards}</div>
+</div></section>
+
+<section id="services" aria-labelledby="services-title"><div class="wrap">
+  <h2 id="services-title">{esc(zh(services["title"]))}</h2>
+  <div class="grid">{service_cards}</div>
+</div></section>
+
+<section id="work" aria-labelledby="work-title"><div class="wrap">
+  <h2 id="work-title">我做過的東西</h2>
+  <p class="section-lead">每個作品都附上原始碼，其中兩個可以直接在網頁上試用。</p>
+  <div class="grid">{"".join(project_cards)}</div>
+</div></section>
+
+<section id="about" aria-labelledby="about-title"><div class="wrap">
+  <h2 id="about-title">{esc(zh(about["title"]))}</h2>
+  <p class="section-lead">{esc(zh(about["subtitle"]))}</p>
+  <div class="about">
+    <article class="card">{paragraphs}</article>
+    <article class="card"><h3>適合找我的情況</h3><ul>{focuses}</ul></article>
+  </div>
+</div></section>
+
+<section id="notes" aria-labelledby="notes-title"><div class="wrap">
+  <h2 id="notes-title">最近寫的筆記</h2>
+  <div class="grid">{note_cards}</div>
+</div></section>
+
+<section id="contact" aria-labelledby="contact-title"><div class="wrap">
+  <div class="contact">
+    <h2 id="contact-title">{esc(zh(contact["heading"]))}</h2>
+    <p>{esc(zh(contact["description"]))}</p>
+    <div class="btns"><a class="btn pri" href="{esc(linkedin_href())}">LinkedIn</a><a class="btn sec" href="{esc(github_href())}">GitHub</a></div>
+  </div>
+</div></section>
+</main>"""
+    return page(SITE_TITLE, zh(SITE_CONTENT["seo"]["description"]), "/", body)
+
+
+def render_note(note: Note) -> str:
+    tags = "".join(f'<span class="chip">{esc(tag)}</span>' for tag in note.tags)
+    body = f"""{nav("/")}
+<main id="main"><div class="wrap">
+<article class="article">
+  <a class="back" href="/#notes">← 回到筆記列表</a>
+  <header>
+    <h1>{esc(note.title)}</h1>
+    <div class="meta"><time datetime="{note.date.isoformat()}">{note.date.isoformat()}</time>・Dexter Chang</div>
+    <div class="tags">{tags}</div>
+  </header>
+  <div class="body">{note.body_html}</div>
+</article>
+</div></main>"""
+    return page(f"{note.title}｜Dexter Chang", note.summary, f"/notes/{note.slug}/", body, og_type="article")
+
+
+def render_404() -> str:
+    body = f"""{nav("/")}
+<main id="main"><div class="wrap">
+<article class="article">
+  <h1>找不到這個頁面</h1>
+  <p>網址可能打錯了，或這個頁面已經搬走。</p>
+  <div class="btns start"><a class="btn pri" href="/">回到首頁</a><a class="btn sec" href="/#notes">看筆記列表</a></div>
+</article>
+</div></main>"""
+    return page("找不到頁面｜Dexter Chang", zh(SITE_CONTENT["seo"]["description"]), "/404.html", body)
+
+
+def render_redirects(notes: list[Note]) -> str:
+    """舊 Streamlit 網址的 Caddy 轉址規則（依序比對）。"""
+    lines = ["route {"]
+    for note in notes:
+        name = f"@old_note_{note.slug.replace('-', '_')}"
+        lines.append(f"\t{name} {{\n\t\tpath /notes /notes/\n\t\tquery note={note.slug}\n\t}}")
+        lines.append(f"\tredir {name} /notes/{note.slug}/ 301")
+    for old, new in (("/notes", "/#notes"), ("/projects", "/#work"), ("/about", "/#about")):
+        lines.append(f"\tredir {old} {new} 301")
+        lines.append(f"\tredir {old}/ {new} 301")
+    lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
+def write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
+def build() -> None:
+    """清空並重建 dist/。"""
+    notes = load_notes()
+    if DIST_DIR.exists():
+        shutil.rmtree(DIST_DIR)
+    assets = DIST_DIR / "assets"
+    assets.mkdir(parents=True)
+    for name in ("style.css", "favicon.svg"):
+        shutil.copy2(WEB_DIR / name, assets / name)
+    for name in ("avatar.jpg", "og-image.png"):
+        shutil.copy2(PUBLIC_DIR / name, assets / name)
+
+    write(DIST_DIR / "index.html", render_index(notes))
+    for note in notes:
+        write(DIST_DIR / "notes" / note.slug / "index.html", render_note(note))
+    write(DIST_DIR / "404.html", render_404())
+    write(DIST_DIR / "robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
+    urls = [f"{SITE_URL}/"] + [f"{SITE_URL}/notes/{n.slug}/" for n in notes]
+    sitemap = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
+    write(
+        DIST_DIR / "sitemap.xml",
+        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sitemap}</urlset>\n',
+    )
+    write(REDIRECTS_FILE, render_redirects(notes))
+    print(f"已建置 {DIST_DIR}：首頁 1 頁、筆記 {len(notes)} 篇")
+
+
+if __name__ == "__main__":
+    build()

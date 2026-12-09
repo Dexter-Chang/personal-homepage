@@ -1,0 +1,29 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+# Railway 用 PORT 環境變數告訴容器要聽哪個埠；HTTPS 由 Railway 前端處理
+:{$PORT:8501} {
+	root * /srv
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		Content-Security-Policy "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+		-Server
+	}
+	header /assets/* Cache-Control "public, max-age=86400"
+
+	# 舊 Streamlit 網址轉址（由 scripts/build_site.py 依筆記清單產生）
+	import /etc/caddy/redirects.caddy
+
+	file_server
+	handle_errors 404 {
+		rewrite * /404.html
+		file_server
+	}
+}

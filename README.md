@@ -1,114 +1,99 @@
 # Personal Homepage
 
-以 Streamlit 建立的個人作品集網站，包含 Home、Projects、Notes 與 About 四個頁面，支援中文及英文介面。網站內容集中在 Python 資料檔與 Markdown 筆記，方便直接維護。
-
-## 本機啟動
-
-建議使用 Python 3.12，與專案 Dockerfile 的版本一致。請先進入專案根目錄，再於 PowerShell 執行：
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
-```
-
-啟動後開啟終端顯示的網址；預設為 `http://localhost:8501`。按 `Ctrl+C` 停止服務。
-
-上述指令直接使用虛擬環境內的 Python，不需要另外啟用 PowerShell 的環境啟動腳本。本機執行不需要雲端主機帳號。
-
-目前唯一列出的第三方依賴為 `streamlit>=1.41,<2.0`，以 `requirements.txt` 為準。
+Dexter Chang 的個人網站（https://dexter.whotiger.com/），純 HTML／CSS 靜態單頁，加上每篇筆記一頁。內容集中在 Python 資料檔與 Markdown 筆記，由建置腳本產生 HTML，部署時以 Caddy 送出靜態檔。
 
 ## 專案結構
 
 ```text
-app.py                         網站入口、語言狀態、頁面與筆記導覽
-content/site_content.py         個人介紹、作品及中英文網站文字
-content/notes/                 Markdown 筆記
-homepage/content_loader.py     網站內容與語言文字讀取
-homepage/note_loader.py        筆記中繼資料、排序、連結與圖片處理
-homepage/ui.py                 各頁面的畫面與樣式
-public/profile.jpg             個人照片
-static/notes/                  筆記附圖與素材
-scripts/sync_obsidian_notes.py 公開筆記同步工具
-.streamlit/config.toml         主題與導覽設定
-Dockerfile                    容器建置與啟動設定
+content/site_content.py        個人介紹、服務、作品、合作方式、聯絡文字（網站只用 zh 中文）
+content/notes/*.md             筆記（frontmatter + Markdown）
+web/style.css                  樣式（設計規範見下方）
+web/favicon.svg                網站小圖示
+public/profile.jpg             原始照片
+public/avatar.jpg              首頁頭像（由 make_share_images.py 產生）
+public/og-image.png            分享預覽圖 1200×630（由 make_share_images.py 產生）
+scripts/build_site.py          建置：產生 dist/ 與 build/redirects.caddy
+scripts/make_share_images.py   換照片或改預覽圖時手動執行
+Caddyfile                      伺服器設定（監聽 PORT、安全標頭、舊網址轉址、404）
+Dockerfile                     兩階段：Python 建置 → Caddy 送檔
+requirements-build.txt         建置用套件（markdown，固定版本）
 ```
 
-## 修改網站內容
+`dist/` 與 `build/` 是建置產物，不進 git。
 
-- 個人介紹、作品與介面文字：修改 `content/site_content.py` 中的 `SITE_CONTENT`。
-- 中英文文字：沿用既有 `zh`、`en` 欄位。文字讀取會優先使用選定語言，再依序回退至中文、英文。
-- 個人照片：替換 `public/profile.jpg`。
-- 版面與樣式：修改 `homepage/ui.py`；主題設定位於 `.streamlit/config.toml`。
-- 外部作品連結：在 `content/site_content.py` 維護。連結目標是否仍可使用，需另外確認。
+## 本機預覽
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.\.venv\Scripts\python.exe scripts/build_site.py
+```
+
+產生的 `dist/` 用 Docker 預覽最接近線上環境（轉址與 404 也會生效）：
+
+```powershell
+docker build -t personal-homepage .
+docker run --rm -e PORT=8501 -p 8501:8501 personal-homepage
+```
+
+打開 `http://localhost:8501`。Railway 會以 `PORT` 環境變數指定埠號，Caddyfile 已照此設定。
+
+## 修改內容
+
+- 首頁文字：改 `content/site_content.py` 的 `zh` 欄位（`en` 目前沒有使用）。
+- 照片：替換 `public/profile.jpg` 後執行 `scripts/make_share_images.py`；臉部裁切範圍在腳本的 `FACE_BOX`。
+- 樣式：改 `web/style.css`。
+- 分享標題與描述：首頁取 `SITE_TITLE` 與 `seo.description`；筆記頁取筆記的 `title` 與 `summary`。
 
 ## 新增筆記
 
-在 `content/notes/` 建立 UTF-8 編碼的 `.md` 檔案，例如 `my-note.md`：
+在 `content/notes/` 建立 UTF-8 的 `.md` 檔：
 
 ```markdown
 ---
 title: 我的筆記
-summary: 這篇筆記的簡短介紹。
+summary: 這篇筆記的簡短介紹（也會當成分享描述）。
 date: 2026-10-26
 slug: my-note
-tags: [Python, 自動化]
 lang: zh
-draft: false
+tags:
+  - python
 ---
 
 # 我的筆記
 
-在這裡撰寫內容。
+內文……
 ```
 
-筆記讀取器支援上述單層欄位、布林值與簡單清單，並非完整的 YAML 解析器。Front matter 需以獨立一行的 `---` 開始及結束。
+- 網址是 `/notes/<slug>/`；slug 只能用小寫英文、數字與 `-`，不可重複。
+- `draft: true` 的筆記不發布。
+- frontmatter 只支援 `key: value` 與兩個空白開頭的 `- 項目` 清單。
+- 內文第一行若是和 `title` 相同的 `#` 標題，會自動省略（頁面已有標題）。
+- 不支援 Obsidian 的 `[[內部連結]]`，出現時建置會失敗並指出檔案。
 
-- `draft: true` 的筆記不會顯示。
-- 未提供 `date` 或日期無法解析時，會使用檔案修改日期。
-- 未提供 `slug` 時，會從檔名產生；請讓不同筆記使用不同的 slug。
-- 筆記按日期及標題反向排序，首頁取排序後的前三篇。
-- `lang` 記錄筆記語言，不會自動翻譯內文。
+## 舊網址轉址
 
-筆記連結可使用 `[[另一篇筆記]]` 或 `[[另一篇筆記|顯示文字]]`。圖片可使用 Markdown 圖片語法或 Obsidian 的 `![[圖片檔名]]`，素材放在筆記旁或 `static/notes/`。
+舊 Streamlit 版的網址會 301 轉到新位置：`/notes?note=<slug>` → `/notes/<slug>/`、`/notes` → `/#notes`、`/projects` → `/#work`、`/about` → `/#about`。規則由 `build_site.py` 依已發布的筆記產生，Caddyfile 匯入。
 
-## 從 Obsidian 匯入公開筆記
+## 設計規範（C 珊瑚卡片）
 
-先準備一個只含可公開內容的資料夾，再將以下來源參數替換為該資料夾路徑：
+| 項目 | 淺色 | 深色 |
+|---|---|---|
+| 背景 | `#F4F6F8` | `#17191C` |
+| 卡片 | `#FFFFFF` | `#212428` |
+| 文字 | `#22272E` | `#ECEEF0` |
+| 次要文字 | `#4B5563` | `#B3B9C2` |
+| 重點色（珊瑚紅） | `#B4372A` | `#F08A7C` |
+| 標籤底／字 | `#FDECE8`／`#8F2A20` | `#3A2220`／`#F6B3A9` |
 
-```powershell
-.\.venv\Scripts\python.exe scripts/sync_obsidian_notes.py "<公開筆記資料夾>"
-```
-
-預設將 Markdown 複製到 `content/notes/`，其他檔案複製到 `static/notes/`，並保留來源的相對目錄。可用 `--target-notes` 與 `--target-assets` 指定其他目的地。
-
-同步時，同一路徑的既有檔案會被覆寫；來源已移除的檔案不會自動從目的地移除。`--clean` 會先刪除兩個目的資料夾的既有內容，再執行複製，使用前應先確認路徑並完成備份。
-
-工具會複製來源資料夾內的檔案，並不會自動檢查敏感內容或依 `draft` 篩選同步項目。請勿將整個私人 Obsidian Vault 作為來源；送出版本控制前，應自行檢查同步結果。
-
-## 使用 Docker 在本機執行
-
-安裝並啟動 Docker 後，在專案根目錄執行：
-
-```powershell
-docker build -t personal-homepage .
-docker run --rm -p 8501:8501 personal-homepage
-```
-
-預設使用 `http://localhost:8501`。Dockerfile 以 Python 3.12 為基底，容器內的 `PORT` 預設為 `8501`；若調整該值，也需同步調整連接埠對應。
+- 字型 Noto Sans TC（Google Fonts），內文 17px、行高 1.75；次要文字不低於 14px。
+- 卡片圓角 20px、開場卡片 28px、按鈕 14px；可點區域至少 48px 高。
+- 淺色／深色以 `prefers-color-scheme` 跟系統切換。
+- 不用 JavaScript；CSP 設定 `script-src 'none'`，也不允許行內 `style=`，樣式一律寫在 `web/style.css`。
 
 ## 手動檢查
 
-目前 Repository 未附自動化測試套件或 GitHub Actions 流程。修改後可依序確認：
-
-1. Home、Projects、Notes、About 均可開啟。
-2. 切換中文與英文後，導覽及主要文字正常顯示。
-3. 筆記能開啟，圖片與站內連結正常。
-4. 草稿筆記不會顯示；沒有筆記時，Notes 頁仍可操作。
-5. 作品連結符合目前要展示的內容。
-
-## 公開資料與本機設定
-
-網站會讀取 `SITE_CONTENT`、筆記與素材，加入前請確認內容可公開。`.gitignore` 已排除 `.venv/`、`.env` 與 `.env.*`；已被 Git 追蹤的檔案不會因新增忽略規則而自動停止追蹤。
-
-目前 Docker 建置排除 `.streamlit/secrets.toml`，但 Git 忽略規則未明確排除該檔案。若未來需要新增敏感設定，應先補妥忽略規則並確認不會納入 Git 或建置內容。
+1. 首頁與每篇筆記在手機（375px）與桌機、淺色與深色都正常顯示。
+2. 原始碼有 `<title>`、`description` 與 `og:` 標籤（`curl` 即可確認）。
+3. 所有外部連結可開啟；舊網址轉址正確；不存在的網址顯示 404 頁。
+4. 草稿筆記沒有出現在列表，也沒有對應網址。

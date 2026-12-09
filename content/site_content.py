@@ -126,31 +126,31 @@ SITE_CONTENT = {
         "items": [
             {
                 "number": "01",
-                "title": {"zh": "把 AI 用進工作流程", "en": "Bring AI into your workflow"},
+                "title": {"zh": "想用 AI，不知從哪開始？", "en": "Bring AI into your workflow"},
                 "description": {
-                    "zh": "找出工作中適合交給 AI 的部分、設計好流程，並教你和團隊怎麼用、怎麼檢查 AI 給的結果。",
+                    "zh": "一起找出適合交給 AI 的工作，並教你和團隊怎麼用、怎麼檢查結果。",
                     "en": "Find the parts of your work that suit AI, design the workflow, and teach you and your team how to use it and how to check what the AI gives back.",
                 },
             },
             {
                 "number": "02",
                 "title": {
-                    "zh": "系統串接",
+                    "zh": "資料一直在複製貼上？",
                     "en": "Connect your systems",
                 },
                 "description": {
-                    "zh": "把你在用的服務接起來、資料自動同步；出錯時會留下紀錄，方便追查。",
+                    "zh": "把你在用的服務接起來，資料自動同步，出錯時有紀錄可以追查。",
                     "en": "Link up the services you already use so data syncs on its own, with a log to trace things when something goes wrong.",
                 },
             },
             {
                 "number": "03",
                 "title": {
-                    "zh": "自動化小工具",
+                    "zh": "每天重複整理報表？",
                     "en": "Small automation tools",
                 },
                 "description": {
-                    "zh": "把重複的整理、轉檔、報表工作做成小工具，附上清楚的使用說明。",
+                    "zh": "做成按一下就完成的小工具，附上清楚的使用說明。",
                     "en": "Turn repetitive cleanup, file conversion, and reporting into small tools, with clear instructions on how to use them.",
                 },
             },
