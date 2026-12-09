@@ -22,4 +22,6 @@ COPY --from=build /app/build/redirects.caddy /etc/caddy/redirects.caddy
 COPY --from=build /app/dist /srv
 
 EXPOSE 8501
-CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+# Caddy 的紀錄預設寫到 stderr，Railway 會把 stderr 一律標成 error；
+# 導到 stdout 後，Railway 改依 JSON 裡的 level 欄位標示（真正的 error 仍是紅色）
+CMD ["sh", "-c", "exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile 2>&1"]
