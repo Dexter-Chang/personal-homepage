@@ -8,5 +8,4 @@ dist
 __pycache__
 .pytest_cache
 .mypy_cache
-.streamlit/secrets.toml
 build
