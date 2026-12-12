@@ -1,6 +1,6 @@
 # Personal Homepage
 
-Dexter Chang 的個人網站（https://dexter.whotiger.com/），純 HTML／CSS 靜態單頁，加上每篇筆記一頁。內容集中在 Python 資料檔與 Markdown 筆記，由建置腳本產生 HTML，部署時以 Caddy 送出靜態檔。
+Dexter Chang 的個人網站（https://dexter.whotiger.com/），純 HTML／CSS 靜態網站：首頁、作品（`/work/`）、筆記（`/notes/`）、關於我（`/about/`）、聯絡我（`/contact/`），加上每篇筆記一頁。頁首導覽列捲動時固定在上方，並標示目前所在頁面。內容集中在 Python 資料檔與 Markdown 筆記，由建置腳本產生 HTML，部署時以 Caddy 送出靜態檔。
 
 ## 專案結構
 
@@ -73,7 +73,7 @@ tags:
 
 ## 舊網址轉址
 
-舊 Streamlit 版的網址會 301 轉到新位置：`/notes?note=<slug>` → `/notes/<slug>/`、`/notes` → `/#notes`、`/projects` → `/#work`、`/about` → `/#about`。規則由 `build_site.py` 依已發布的筆記產生，Caddyfile 匯入。
+舊 Streamlit 版的網址會 301 轉到新位置：`/notes?note=<slug>` → `/notes/<slug>/`、`/projects` → `/work/`。`/notes/`、`/about/` 現在是真正的頁面，不再轉址。規則由 `build_site.py` 依已發布的筆記產生，Caddyfile 匯入。
 
 ## 設計規範（C 珊瑚卡片）
 
