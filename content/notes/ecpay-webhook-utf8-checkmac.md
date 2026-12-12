@@ -4,7 +4,6 @@ summary: 串接綠界測試環境時，付款都完成了，訂單狀態卻停�
 date: 2026-12-09
 slug: ecpay-webhook-utf8-checkmac
 lang: zh
-draft: true
 tags:
   - fastapi
   - ecpay

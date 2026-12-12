@@ -4,7 +4,6 @@ summary: 我想把自己的學習筆記放上 GitHub，但筆記裡有路徑、�
 date: 2026-12-13
 slug: deidentify-notes-before-publishing
 lang: zh
-draft: true
 tags:
   - privacy
   - git

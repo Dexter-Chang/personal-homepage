@@ -4,7 +4,6 @@ summary: AI 的 skill 和 plugin 不只是程式，連說明文字都可能藏�
 date: 2026-12-11
 slug: ai-skill-static-review
 lang: zh
-draft: true
 tags:
   - ai
   - security
