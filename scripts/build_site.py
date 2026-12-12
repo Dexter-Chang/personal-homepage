@@ -41,6 +41,9 @@ DIST_DIR = ROOT / "dist"
 REDIRECTS_FILE = ROOT / "build" / "redirects.caddy"
 LANG = "zh"
 SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+# 全部學習筆記的公開 repo；repo 改成公開之前保持 False，首頁不顯示入口（私人 repo 對訪客是 404）
+NOTES_REPO_URL = "https://github.com/Dexter-Chang/tiger-notes-public"
+SHOW_NOTES_REPO = False
 
 
 @dataclass
@@ -253,6 +256,12 @@ def render_index(notes: list[Note]) -> str:
         for n in notes
     )
 
+    notes_repo_link = (
+        f'<div class="btns start"><a class="btn sec" href="{esc(NOTES_REPO_URL)}">'
+        "看全部學習筆記（GitHub）</a></div>"
+        if SHOW_NOTES_REPO
+        else ""
+    )
     paragraphs = "".join(f"<p>{esc(zh(p))}</p>" for p in about["paragraphs"])
     focuses = "".join(f"<li>{esc(zh(f))}</li>" for f in about["focuses"])
 
@@ -294,7 +303,7 @@ def render_index(notes: list[Note]) -> str:
 
 <section id="notes" aria-labelledby="notes-title"><div class="wrap">
   <h2 id="notes-title">最近寫的筆記</h2>
-  <div class="grid">{note_cards}</div>
+  <div class="grid">{note_cards}</div>{notes_repo_link}
 </div></section>
 
 <section id="contact" aria-labelledby="contact-title"><div class="wrap">
