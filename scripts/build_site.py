@@ -44,9 +44,9 @@ DIST_DIR = ROOT / "dist"
 REDIRECTS_FILE = ROOT / "build" / "redirects.caddy"
 LANG = "zh"
 SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-# 全部學習筆記的公開 repo；repo 改成公開之前保持 False，首頁不顯示入口（私人 repo 對訪客是 404）
+# 全部學習筆記的公開 repo（2026-12-13 改為公開）；設成 False 可隱藏筆記頁的入口按鈕
 NOTES_REPO_URL = "https://github.com/Dexter-Chang/tiger-notes-public"
-SHOW_NOTES_REPO = False
+SHOW_NOTES_REPO = True
 HOME_PROJECTS = 3  # 首頁精選作品數
 HOME_NOTES = 3  # 首頁最近筆記數
 
