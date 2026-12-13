@@ -180,6 +180,16 @@ h3 { margin: 0; font-size: 19px; line-height: 1.45; }
 
 footer { padding: 16px 0 48px; color: var(--soft); font-size: 15px; text-align: center; }
 
+/* 筆記頁分類：上方跳轉連結與分組區塊 */
+.cat-links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.cat-links a {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px;
+  border: 1.5px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none;
+}
+.cat-links a:hover { border-color: var(--soft); }
+.cat-links a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+section.note-group { padding-block: 24px; }
+
 /* 筆記文章頁 */
 .article {
   background: var(--card); border-radius: var(--r); padding: 28px 22px 36px; margin-top: 4px;
@@ -191,6 +201,12 @@ footer { padding: 16px 0 48px; color: var(--soft); font-size: 15px; text-align: 
 .article .body h2 { margin: 36px 0 12px; font-size: 22px; }
 .article .body p, .article .body ul, .article .body ol { margin: 0 0 16px; }
 .article .body li + li { margin-top: 8px; }
+/* 文章開頭的重點摘要 */
+.article .body blockquote {
+  margin: 0 0 24px; padding: 14px 16px; background: var(--bg);
+  border-left: 4px solid var(--acc); border-radius: 0 12px 12px 0;
+}
+.article .body blockquote > :last-child { margin-bottom: 0; }
 .article .body code {
   font-family: ui-monospace, Consolas, monospace; font-size: .9em;
   background: var(--bg); padding: 1px 6px; border-radius: 6px;

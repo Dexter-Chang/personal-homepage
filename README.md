@@ -55,6 +55,7 @@ title: 我的筆記
 summary: 這篇筆記的簡短介紹（也會當成分享描述）。
 date: 2026-10-26
 slug: my-note
+category: integration
 lang: zh
 tags:
   - python
@@ -66,6 +67,8 @@ tags:
 ```
 
 - 網址是 `/notes/<slug>/`；slug 只能用小寫英文、數字與 `-`，不可重複。
+- `category` 必填：`ai`（AI 自動化）、`integration`（系統串接）、`data`（資料處理）、`security`（安全把關）。筆記頁依此分組；要改分類名稱或順序，改 `build_site.py` 的 `CATEGORIES`。
+- 首頁顯示哪幾篇由 `build_site.py` 的 `HOME_NOTE_SLUGS` 指定，不是照日期。列出的筆記不存在或是草稿時，建置會失敗。
 - `draft: true` 的筆記不發布。
 - frontmatter 只支援 `key: value` 與兩個空白開頭的 `- 項目` 清單。
 - 內文第一行若是和 `title` 相同的 `#` 標題，會自動省略（頁面已有標題）。

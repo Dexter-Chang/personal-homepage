@@ -3,6 +3,7 @@ title: 程式沒當掉，結果卻錯了：pandas 3 讓我的資料檢查默默�
 summary: 我的檔案自動化工具有 2 個測試失敗，查下去發現是 pandas 升到 3 版後，缺少的資料不再是 None，原本的檢查就抓不到了。記錄我怎麼找到原因、怎麼修。
 date: 2026-12-09
 slug: pandas-3-missing-values
+category: data
 lang: zh
 tags:
   - python
@@ -11,6 +12,11 @@ tags:
 ---
 
 # 程式沒當掉，結果卻錯了：pandas 3 讓我的資料檢查默默失效
+
+> - **問題：**缺 email 的資料被當成有效，畫面沒有任何錯誤訊息。
+> - **原因：**pandas 3 把文字欄位的空值存成 `NaN`，`not value` 抓不到。
+> - **修法：**用 `pd.isna()` 判斷缺值，清洗後的欄位指定成 `object` 型別。
+> - **結果：**pandas 3 和 2 兩種環境各跑一次，12 個測試都通過。
 
 我做了一個[檔案自動化工具](https://python-file-web-automation-demo.whotiger.com/)，會把格式雜亂的 Excel、CSV 整理乾淨，其中一步是挑出「必填欄位沒填」的資料，例如缺 email 的客戶。
 

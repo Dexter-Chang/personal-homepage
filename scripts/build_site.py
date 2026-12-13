@@ -48,7 +48,19 @@ SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 NOTES_REPO_URL = "https://github.com/Dexter-Chang/tiger-notes-public"
 SHOW_NOTES_REPO = True
 HOME_PROJECTS = 3  # 首頁精選作品數
-HOME_NOTES = 3  # 首頁最近筆記數
+# 筆記分類：左邊是 frontmatter 的 category 值，筆記頁依這裡的順序分組
+CATEGORIES = {
+    "ai": "AI 自動化",
+    "integration": "系統串接",
+    "data": "資料處理",
+    "security": "安全把關",
+}
+# 首頁精選筆記的 slug（依顯示順序）
+HOME_NOTE_SLUGS = (
+    "gas-gemini-form-classify",
+    "ecpay-webhook-utf8-checkmac",
+    "ai-skill-static-review",
+)
 
 
 @dataclass
@@ -59,6 +71,7 @@ class Note:
     title: str
     summary: str
     date: date
+    category: str
     tags: list[str] = field(default_factory=list)
     body_html: str = ""
 
@@ -130,12 +143,16 @@ def load_notes() -> list[Note]:
         body = re.sub(rf"^\s*#\s+{re.escape(title)}\s*\n", "", body, count=1)
         md.reset()
         tags = meta.get("tags", [])
+        category = str(meta.get("category", ""))
+        if category not in CATEGORIES:
+            raise ValueError(f"{path}: category 必須是 {', '.join(CATEGORIES)} 其中之一：{category!r}")
         notes.append(
             Note(
                 slug=slug,
                 title=title,
                 summary=str(meta["summary"]),
                 date=date.fromisoformat(str(meta["date"])),
+                category=category,
                 tags=list(tags) if isinstance(tags, list) else [str(tags)],
                 body_html=md.convert(body),
             )
@@ -254,9 +271,11 @@ def project_card(project: dict) -> str:
     )
 
 
-def note_card(n: Note) -> str:
+def note_card(n: Note, show_category: bool = False) -> str:
+    """筆記卡片；首頁不分組，所以用標籤顯示分類。"""
+    chip = f'<span class="chip">{esc(CATEGORIES[n.category])}</span>' if show_category else ""
     return (
-        f'<article class="card"><h3><a href="/notes/{n.slug}/">{esc(n.title)}</a></h3>'
+        f'<article class="card">{chip}<h3><a href="/notes/{n.slug}/">{esc(n.title)}</a></h3>'
         f"<p>{esc(n.summary)}</p>"
         f'<div class="meta"><time datetime="{n.date.isoformat()}">{n.date.isoformat()}</time></div>'
         f'<div class="btns"><a class="btn sec" href="/notes/{n.slug}/" aria-label="閱讀文章：{esc(n.title)}">閱讀文章</a></div></article>'
@@ -270,6 +289,15 @@ def contact_block(heading_tag: str = "h2") -> str:
     <p>{esc(zh(contact["description"]))}</p>
     <div class="btns"><a class="btn pri" href="mailto:{esc(contact["email"])}">寫信給我</a><a class="btn sec" href="{esc(linkedin_href())}">LinkedIn</a><a class="btn sec" href="{esc(github_href())}">GitHub</a></div>
   </div>"""
+
+
+def home_notes(notes: list[Note]) -> list[Note]:
+    """依 HOME_NOTE_SLUGS 的順序挑出首頁筆記；slug 打錯或改成草稿時讓建置失敗。"""
+    by_slug = {note.slug: note for note in notes}
+    missing = [slug for slug in HOME_NOTE_SLUGS if slug not in by_slug]
+    if missing:
+        raise ValueError(f"HOME_NOTE_SLUGS 找不到已發布的筆記：{', '.join(missing)}")
+    return [by_slug[slug] for slug in HOME_NOTE_SLUGS]
 
 
 def render_index(notes: list[Note]) -> str:
@@ -307,8 +335,8 @@ def render_index(notes: list[Note]) -> str:
 </div></section>
 
 <section aria-labelledby="notes-title"><div class="wrap">
-  <div class="section-top"><h2 id="notes-title">最近寫的筆記</h2><a class="more" href="/notes/">看全部筆記</a></div>
-  <div class="grid">{"".join(note_card(n) for n in notes[:HOME_NOTES])}</div>
+  <div class="section-top"><h2 id="notes-title">精選筆記</h2><a class="more" href="/notes/">看全部 {len(notes)} 篇筆記</a></div>
+  <div class="grid">{"".join(note_card(n, show_category=True) for n in home_notes(notes))}</div>
 </div></section>
 </main>"""
     return page(SITE_TITLE, zh(SITE_CONTENT["seo"]["description"]), "/", body)
@@ -342,13 +370,27 @@ def render_notes_index(notes: list[Note]) -> str:
         if SHOW_NOTES_REPO
         else ""
     )
+    groups = [
+        (key, label, [n for n in notes if n.category == key]) for key, label in CATEGORIES.items()
+    ]
+    groups = [group for group in groups if group[2]]  # 沒有文章的分類不顯示
+    jump_links = "".join(
+        f'<a href="#{key}">{esc(label)}（{len(items)}）</a>' for key, label, items in groups
+    )
+    sections = "".join(
+        f'<section class="note-group" aria-labelledby="{key}"><div class="wrap">'
+        f'<h2 id="{key}">{esc(label)}</h2>'
+        f'<div class="grid">{"".join(note_card(n) for n in items)}</div>'
+        "</div></section>"
+        for key, label, items in groups
+    )
+    repo_block = f'<div class="wrap">{repo_link}</div>' if repo_link else ""
     body = f"""{nav("/notes/")}
 <main id="main">
 {page_head("筆記", "做東西時遇到的問題、怎麼查、怎麼解決，整理成文章。")}
-<section aria-labelledby="notes-list-title"><div class="wrap">
-  <h2 id="notes-list-title" class="visually-hidden">文章列表</h2>
-  <div class="grid">{"".join(note_card(n) for n in notes)}</div>{repo_link}
-</div></section>
+<div class="wrap"><nav class="cat-links" aria-label="筆記分類">{jump_links}</nav></div>
+{sections}
+{repo_block}
 </main>"""
     return page(f"筆記｜{SITE_TITLE}", "Dexter 的技術筆記：實作與除錯的過程。", "/notes/", body)
 
@@ -411,7 +453,7 @@ def render_note(note: Note) -> str:
   <a class="back" href="/notes/">← 回到筆記列表</a>
   <header>
     <h1>{esc(note.title)}</h1>
-    <div class="meta"><time datetime="{note.date.isoformat()}">{note.date.isoformat()}</time>・Dexter Chang</div>
+    <div class="meta"><time datetime="{note.date.isoformat()}">{note.date.isoformat()}</time>・Dexter Chang・<a href="/notes/#{note.category}">{esc(CATEGORIES[note.category])}</a></div>
     <div class="tags">{tags}</div>
   </header>
   <div class="body">{note.body_html}</div>
