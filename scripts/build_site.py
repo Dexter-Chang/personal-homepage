@@ -355,11 +355,34 @@ def render_notes_index(notes: list[Note]) -> str:
 
 def render_about() -> str:
     about = SITE_CONTENT["about"]
+    intro = "".join(f"<p>{esc(line)}</p>" for line in about["intro"])
+    help_cards = "".join(
+        f'<article class="card"><h3>{esc(item["title"])}</h3><p>{esc(item["description"])}</p></article>'
+        for item in about["help"]
+    )
+    jobs = "".join(
+        f'<li><h3>{esc(job["org"])}</h3>'
+        + (f'<div class="meta">{esc(job["role"])}</div>' if job["role"] else "")
+        + f'<p>{esc(job["description"])}</p></li>'
+        for job in about["background"]
+    )
     paragraphs = "".join(f"<p>{esc(zh(p))}</p>" for p in about["paragraphs"])
     focuses = "".join(f"<li>{esc(zh(f))}</li>" for f in about["focuses"])
+    lead = zh(about["lead"])
     body = f"""{nav("/about/")}
 <main id="main">
-{page_head("關於我", zh(about["subtitle"]))}
+{page_head("關於我", lead)}
+<section aria-label="自我介紹"><div class="wrap">
+  <div class="about single"><article class="card">{intro}</article></div>
+</div></section>
+<section aria-labelledby="help-title"><div class="wrap">
+  <h2 id="help-title">我能幫上忙的地方</h2>
+  <div class="grid">{help_cards}</div>
+</div></section>
+<section aria-labelledby="background-title"><div class="wrap">
+  <h2 id="background-title">我的背景</h2>
+  <div class="about single"><article class="card"><ol class="timeline">{jobs}</ol></article></div>
+</div></section>
 <section aria-labelledby="how-title"><div class="wrap">
   <h2 id="how-title">{esc(zh(about["title"]))}</h2>
   <div class="about">
@@ -369,7 +392,7 @@ def render_about() -> str:
   <div class="btns start"><a class="btn pri" href="/contact/">聯絡我</a></div>
 </div></section>
 </main>"""
-    return page(f"關於我｜{SITE_TITLE}", zh(about["subtitle"]), "/about/", body)
+    return page(f"關於我｜{SITE_TITLE}", lead, "/about/", body)
 
 
 def render_contact() -> str:

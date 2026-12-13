@@ -298,6 +298,25 @@ SITE_CONTENT = {
             "zh": "跟我合作，大概會是這個樣子。",
             "en": "Here's roughly what working with me looks like.",
         },
+        "lead": {"zh": "我是誰、做過什麼，以及怎麼合作。"},
+        "intro": [
+            "我是 Dexter，在台灣，以前是 IT 工程師，做過系統、網路、資安和軟體開發，累積 5 年以上。",
+            "現在獨立工作，專心做一件事：把 AI 和自動化變成每天真的用得上的工具。",
+        ],
+        "help": [
+            {"title": "AI 應用與自動化", "description": "把 ChatGPT、Claude、Gemini 接進日常流程，也教你和團隊怎麼檢查結果。"},
+            {"title": "API 與系統串接", "description": "用 REST API、Webhook 讓表單、試算表和其他服務自動互傳資料。"},
+            {"title": "資料處理", "description": "用 Python 和 SQL 清理、比對、彙整資料，做成可以重複執行的小工具。"},
+        ],
+        "background": [
+            {"org": "獨立工作", "role": "", "description": "AI 應用與自動化的研究與開發。"},
+            {"org": "HCLTech（派駐台灣微軟專案）", "role": "System Administrator", "description": "維護工程用的 Lab 環境：伺服器、網路、Hyper-V、備份。"},
+            {"org": "新堡科技", "role": "高級系統工程師", "description": "企業網路與系統維運，建置 Linux、Docker、資料庫服務，協助導入資安系統。"},
+            {"org": "數聯資安", "role": "資安工程師", "description": "安裝維護 IDS / IPS、弱點掃描與特權帳號管理系統，也負責資安教育訓練。"},
+            {"org": "翔威國際", "role": "軟體工程師", "description": "用 Java、C# 開發製造執行系統（MES）與雲端入口網站。"},
+            {"org": "聯合國際行動支付", "role": "MIS／網管主管", "description": "規劃公司網路與機房，參與信用卡資料安全標準（PCI-DSS）認證工作。"},
+            {"org": "趨勢科技（派遣）", "role": "系統工程師", "description": "管理版本控制與程式碼分析工具，建置開發環境。"},
+        ],
         "paragraphs": [
             {
                 "zh": "我會先問清楚你想解決什麼，做出能用的第一版，確認方向對了再慢慢加功能。比起一開始就做得很複雜，我更在意它能不能真的幫上忙。",
