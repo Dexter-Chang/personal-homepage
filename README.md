@@ -1,6 +1,6 @@
 # Personal Homepage
 
-Dexter Chang 的個人網站（https://dexter.whotiger.com/），純 HTML／CSS 靜態網站：首頁、作品（`/work/`）、筆記（`/notes/`）、關於我（`/about/`）、聯絡我（`/contact/`），加上每篇筆記一頁。頁首導覽列捲動時固定在上方，並標示目前所在頁面。內容集中在 Python 資料檔與 Markdown 筆記，由建置腳本產生 HTML，部署時以 Caddy 送出靜態檔。
+Dexter Chang 的個人網站（https://dexter.whotiger.com/），純 HTML／CSS 靜態網站：首頁、作品（`/work/`）、筆記（`/notes/`）、關於我（`/about/`）、聯絡我（`/contact/`），加上每篇筆記一頁。各頁共用同一個頁首（名字＋找我合作、看我的履歷、筆記），並標示目前所在頁面。內容集中在 Python 資料檔與 Markdown 筆記，由建置腳本產生 HTML，部署時以 Caddy 送出靜態檔。
 
 ## 專案結構
 
@@ -92,7 +92,7 @@ tags:
 | 標籤底／字 | `#FDECE8`／`#8F2A20` | `#3A2220`／`#F6B3A9` |
 
 - 字型 Noto Sans TC（Google Fonts），內文 17px、行高 1.75；次要文字不低於 14px。
-- 卡片圓角 20px、開場卡片 28px、按鈕 14px；可點區域至少 48px 高。
+- 卡片圓角 16px、按鈕 14px；可點區域至少 48px 高。
 - 淺色／深色以 `prefers-color-scheme` 跟系統切換。
 - 不用 JavaScript；CSP 設定 `script-src 'none'`，也不允許行內 `style=`，樣式一律寫在 `web/style.css`。
 
