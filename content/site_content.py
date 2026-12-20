@@ -406,7 +406,7 @@ SITE_CONTENT = {
         "help": [
             {"title": "AI 應用與自動化", "description": "把 ChatGPT、Claude、Gemini 接進日常流程，也教你和團隊怎麼檢查結果。"},
             {"title": "API 與系統串接", "description": "用 REST API、Webhook 讓表單、試算表和其他服務自動互傳資料。"},
-            {"title": "資料處理", "description": "用 Python 清理、比對、彙整資料（SQL 具相關經驗），做成可以重複執行的小工具。"},
+            {"title": "資料處理", "description": "用 Python 和 SQL 清理、比對、彙整資料，做成可以重複執行的小工具。"},
         ],
         # 經歷（新到舊）：公司、職稱、期間依本人提供的履歷資料，不可自行增改
         "background": [
