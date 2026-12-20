@@ -193,20 +193,23 @@ def head(title: str, description: str, path: str, og_type: str = "website") -> s
 </head>"""
 
 
-NAV_ITEMS = (("/work/", "作品"), ("/notes/", "筆記"), ("/about/", "關於我"), ("/contact/", "聯絡我"))
-
-
 def nav(current: str = "") -> str:
-    """頁首導覽（捲動時固定在上方）；current 是目前頁面的路徑，用來標示所在位置。"""
-    current_attr = ' aria-current="page"'
-    links = "".join(
-        f'<a href="{href}"{current_attr if href == current else ""}>{label}</a>'
-        for href, label in NAV_ITEMS
-    )
-    return f"""<nav class="site-nav" aria-label="主要導覽"><div class="wrap">
+    """全站共用的頁首（單頁自然型）：名字＋找我合作、看我的履歷、筆記。
+
+    current 是目前頁面的路徑：首頁用 "/"，段落連結直接用 #錨點；其他頁連回首頁的段落。
+    """
+    links = []
+    for item in SITE_CONTENT["home"]["nav"]:
+        href = item["href"]
+        if href.startswith("#") and current != "/":
+            href = "/" + href
+        is_current = current != "/" and current.startswith(href) and not href.startswith("/#")
+        attr = ' aria-current="page"' if is_current else ""
+        links.append(f'<a href="{esc(href)}"{attr}>{esc(item["label"])}</a>')
+    return f"""<header class="home-nav"><div class="wrap">
   <a class="brand" href="/">{esc(SITE_CONTENT["profile"]["name"])}</a>
-  <div class="links">{links}</div>
-</div></nav>"""
+  <nav aria-label="主要導覽">{"".join(links)}</nav>
+</div></header>"""
 
 
 def footer() -> str:
@@ -321,9 +324,7 @@ def render_index(notes: list[Note]) -> str:
     """首頁：單頁自然型。開場 → 接案合作與示範作品 → 經歷 → 聯絡，筆記等由頂部連結進入。"""
     del notes  # 首頁不列筆記，從頂部連結進筆記頁
     home = SITE_CONTENT["home"]
-    profile = SITE_CONTENT["profile"]
     contact = SITE_CONTENT["contact"]
-    links = "".join(f'<a href="{esc(item["href"])}">{esc(item["label"])}</a>' for item in home["nav"])
     services = "".join(
         f'<article class="card"><h3>{esc(s["title"])}</h3><p>{esc(s["description"])}</p></article>'
         for s in home["services"]
@@ -341,10 +342,7 @@ def render_index(notes: list[Note]) -> str:
     )
     skills = "".join(f"<li>{esc(x)}</li>" for x in home["skills"])
     email = contact["email"]
-    body = f"""<header class="home-nav"><div class="wrap">
-  <a class="brand" href="/">{esc(profile["name"])}</a>
-  <nav aria-label="頁面段落">{links}</nav>
-</div></header>
+    body = f"""{nav("/")}
 <main id="main" class="home">
 <section class="intro"><div class="wrap">
   <img src="/assets/avatar.jpg" width="400" height="400" alt="Dexter 的照片">
@@ -418,9 +416,10 @@ def render_work() -> str:
 
 
 def render_notes_index(notes: list[Note]) -> str:
+    # 全部學習筆記的入口放在標題下方，讓訪客一進來就知道這裡只是精選
     repo_link = (
-        f'<div class="btns start"><a class="btn sec" href="{esc(NOTES_REPO_URL)}">'
-        "看全部學習筆記（GitHub）</a></div>"
+        f'<div class="wrap notes-more"><p>這裡整理了 {len(notes)} 篇文章，更多學習筆記放在 GitHub。</p>'
+        f'<div class="btns start"><a class="btn pri" href="{esc(NOTES_REPO_URL)}">看全部學習筆記（GitHub）</a></div></div>'
         if SHOW_NOTES_REPO
         else ""
     )
@@ -438,13 +437,12 @@ def render_notes_index(notes: list[Note]) -> str:
         "</div></section>"
         for key, label, items in groups
     )
-    repo_block = f'<div class="wrap">{repo_link}</div>' if repo_link else ""
     body = f"""{nav("/notes/")}
 <main id="main">
 {page_head("筆記", "做東西時遇到的問題、怎麼查、怎麼解決，整理成文章。")}
+{repo_link}
 <div class="wrap"><nav class="cat-links" aria-label="筆記分類">{jump_links}</nav></div>
 {sections}
-{repo_block}
 </main>"""
     return page(f"筆記｜{SITE_TITLE}", "Dexter 的技術筆記：實作與除錯的過程。", "/notes/", body)
 
