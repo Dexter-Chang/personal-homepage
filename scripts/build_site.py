@@ -54,12 +54,6 @@ CATEGORIES = {
     "data": "資料處理",
     "security": "安全把關",
 }
-# 首頁精選筆記的 slug（依顯示順序）
-HOME_NOTE_SLUGS = (
-    "gas-gemini-form-classify",
-    "ecpay-webhook-utf8-checkmac",
-    "ai-skill-static-review",
-)
 
 
 @dataclass
@@ -257,10 +251,6 @@ def page_head(title: str, lead: str) -> str:
 DEMO_LEAD = "這些都是我自己做的示範作品，不是客戶專案。每個都附原始碼，其中幾個可以直接在網頁上試用。"
 
 
-def has_live_demo(project: dict) -> bool:
-    return any(zh(l["label"]) == "Live Demo" for l in project["links"])
-
-
 def project_card(project: dict) -> str:
     live = next((l["href"] for l in project["links"] if zh(l["label"]) == "Live Demo"), None)
     repo = next((l["href"] for l in project["links"] if "github.com" in l["href"]), None)
@@ -305,51 +295,99 @@ def contact_block(heading_tag: str = "h2") -> str:
   </div>"""
 
 
-def home_notes(notes: list[Note]) -> list[Note]:
-    """依 HOME_NOTE_SLUGS 的順序挑出首頁筆記；slug 打錯或改成草稿時讓建置失敗。"""
-    by_slug = {note.slug: note for note in notes}
-    missing = [slug for slug in HOME_NOTE_SLUGS if slug not in by_slug]
-    if missing:
-        raise ValueError(f"HOME_NOTE_SLUGS 找不到已發布的筆記：{', '.join(missing)}")
-    return [by_slug[slug] for slug in HOME_NOTE_SLUGS]
+def home_demo_card(demo: dict) -> str:
+    """首頁示範作品卡片：從 projects 找出同一個 repo 的線上試用連結與技術標籤。"""
+    project = next(
+        (p for p in SITE_CONTENT["projects"] if any(l["href"] == demo["repo"] for l in p["links"])),
+        None,
+    )
+    if project is None:
+        raise ValueError(f"home.demos 的 repo 在 projects 找不到：{demo['repo']}")
+    live = next((l["href"] for l in project["links"] if zh(l["label"]) == "Live Demo"), None)
+    buttons = f'<a class="btn sec" href="{esc(demo["repo"])}">看原始碼</a>'
+    if live:
+        buttons = f'<a class="btn pri" href="{esc(live)}">線上試用</a>' + buttons
+    return (
+        f'<article class="card"><p class="tag">{esc(demo["tag"])}</p>'
+        f'<h3>{esc(demo["headline"])}</h3><p>{esc(demo["description"])}</p>'
+        f'<div class="meta">{esc(zh(project["title"]))}・{esc(" · ".join(project["stack"]))}</div>'
+        f'<div class="btns">{buttons}</div></article>'
+    )
 
 
 def render_index(notes: list[Note]) -> str:
-    """首頁：自我介紹加精華，作品、筆記各放幾則，其餘在各自的頁面。"""
+    """首頁：單頁自然型。開場 → 接案合作與示範作品 → 經歷 → 聯絡，筆記等由頂部連結進入。"""
+    del notes  # 首頁不列筆記，從頂部連結進筆記頁
+    home = SITE_CONTENT["home"]
     profile = SITE_CONTENT["profile"]
     contact = SITE_CONTENT["contact"]
-    focus_cards = "".join(
-        f'<article class="card"><h3>{esc(zh(c["title"]))}</h3><p>{esc(zh(c["description"]))}</p></article>'
-        for c in profile["focusCards"]
+    links = "".join(f'<a href="{esc(item["href"])}">{esc(item["label"])}</a>' for item in home["nav"])
+    services = "".join(
+        f'<article class="card"><h3>{esc(s["title"])}</h3><p>{esc(s["description"])}</p></article>'
+        for s in home["services"]
     )
-    projects = SITE_CONTENT["projects"]
-    # 可以線上試用的作品排前面；首頁放全部示範作品，招募方不用再點進作品頁
-    featured = sorted(projects, key=lambda p: not has_live_demo(p))
-    body = f"""{nav("/")}
-<main id="main">
-<header class="hero"><div class="wrap"><div class="hero-card">
+    demos = "".join(home_demo_card(d) for d in home["demos"])
+    steps = "".join(
+        f'<li class="card"><span class="num">{i}</span><h3>{esc(st["title"])}</h3><p>{esc(st["description"])}</p></li>'
+        for i, st in enumerate(home["steps"], start=1)
+    )
+    roles = "".join(f"<li>{esc(r)}</li>" for r in home["roles"])
+    history = "".join(
+        f'<li><h3>{esc(job_title(job))}</h3><p class="when">{esc(job["period"])}</p>'
+        f'<p>{esc(job["description"])}</p></li>'
+        for job in SITE_CONTENT["about"]["background"]
+    )
+    skills = "".join(f"<li>{esc(x)}</li>" for x in home["skills"])
+    email = contact["email"]
+    body = f"""<header class="home-nav"><div class="wrap">
+  <a class="brand" href="/">{esc(profile["name"])}</a>
+  <nav aria-label="頁面段落">{links}</nav>
+</div></header>
+<main id="main" class="home">
+<section class="intro"><div class="wrap">
   <img src="/assets/avatar.jpg" width="400" height="400" alt="Dexter 的照片">
-  <p class="role">{esc(zh(profile["role"]))}</p>
-  <h1>嗨，我是 Dexter</h1>
-  <p class="lead">{esc(zh(profile["heroLead"]))}</p>
-  <p class="lead">{esc(zh(profile["summary"]))}{esc(zh(profile["availability"]))}</p>
-  <div class="btns"><a class="btn pri" href="#demos">{esc(zh(profile["demoLinksTitle"]))}</a><a class="btn sec" href="mailto:{esc(contact["email"])}">寫信給我</a></div>
-</div></div></header>
-
-<section id="demos" aria-labelledby="work-title"><div class="wrap">
-  <div class="section-top"><h2 id="work-title">示範作品</h2><a class="more" href="{esc(github_href())}">GitHub 主頁</a></div>
-  <p class="section-lead">{DEMO_LEAD}</p>
-  <div class="grid">{"".join(project_card(p) for p in featured)}</div>
+  <div>
+    <h1>{esc(home["title"])}</h1>
+    <p class="lead">{esc(home["lead"])}{esc(home["availability"])}</p>
+  </div>
 </div></section>
 
-<section aria-labelledby="doing-title"><div class="wrap">
-  <h2 id="doing-title">我在做的事</h2>
-  <div class="grid">{focus_cards}</div>
+<section id="work" aria-labelledby="work-title"><div class="wrap">
+  <p class="eyebrow">{esc(home["workEyebrow"])}</p>
+  <h2 id="work-title">{esc(home["workTitle"])}</h2>
+  <div class="grid">{services}</div>
+
+  <div class="section-top" id="demos"><h2 id="demos-title">{esc(home["demoTitle"])}</h2><a class="more" href="{esc(github_href())}">GitHub 主頁</a></div>
+  <p class="section-lead">{esc(home["demoLead"])}</p>
+  <div class="grid wide">{demos}</div>
+
+  <h2 id="steps-title">{esc(home["stepsTitle"])}</h2>
+  <ol class="grid steps" aria-labelledby="steps-title">{steps}</ol>
 </div></section>
 
-<section aria-labelledby="notes-title"><div class="wrap">
-  <div class="section-top"><h2 id="notes-title">精選筆記</h2><a class="more" href="/notes/">看全部 {len(notes)} 篇筆記</a></div>
-  <div class="grid">{"".join(note_card(n, show_category=True) for n in home_notes(notes))}</div>
+<section id="resume" class="band" aria-labelledby="roles-title"><div class="wrap">
+  <p class="eyebrow">{esc(home["resumeEyebrow"])}</p>
+  <h2 id="roles-title">{esc(home["rolesTitle"])}</h2>
+  <ul class="roles">{roles}</ul>
+  <div class="resume-cols">
+    <div>
+      <h2>{esc(home["historyTitle"])}</h2>
+      <ol class="history">{history}</ol>
+    </div>
+    <div>
+      <h2>{esc(home["skillsTitle"])}</h2>
+      <ul class="skills">{skills}</ul>
+      {credentials_html()}
+      <div class="btns start"><a class="btn line" href="/about/">看完整介紹</a><a class="btn line" href="{esc(linkedin_href())}">LinkedIn</a></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="contact" class="dark" aria-labelledby="contact-title"><div class="wrap">
+  <h2 id="contact-title">{esc(home["contactTitle"])}</h2>
+  <p>{esc(home["contactText"])}</p>
+  <div class="btns"><a class="btn warm" href="mailto:{esc(email)}">寫信給我</a></div>
+  <p class="mail">{esc(email)}</p>
 </div></section>
 </main>"""
     return page(SITE_TITLE, zh(SITE_CONTENT["seo"]["description"]), "/", body)
@@ -409,6 +447,25 @@ def render_notes_index(notes: list[Note]) -> str:
     return page(f"筆記｜{SITE_TITLE}", "Dexter 的技術筆記：實作與除錯的過程。", "/notes/", body)
 
 
+def job_title(job: dict) -> str:
+    return f'{job["role"]}・{job["org"]}' if job["role"] else job["org"]
+
+
+def credentials_html(heading_tag: str = "h3") -> str:
+    """證照、訓練與學歷（首頁與關於我共用）。"""
+    about = SITE_CONTENT["about"]
+    certs = "".join(f"<li>{esc(x)}</li>" for x in about["certs"])
+    training = "".join(
+        f'<li>{esc(t["name"])}<span class="when">{esc(t["period"])}</span></li>' for t in about["training"]
+    )
+    edu = about["education"]
+    return f"""<div class="creds">
+      <{heading_tag}>證照</{heading_tag}><ul class="roles small">{certs}</ul>
+      <{heading_tag}>訓練</{heading_tag}><ul class="plain">{training}</ul>
+      <{heading_tag}>學歷</{heading_tag}><ul class="plain"><li>{esc(edu["name"])}<span class="when">{esc(edu["period"])}</span></li></ul>
+    </div>"""
+
+
 def render_about() -> str:
     about = SITE_CONTENT["about"]
     intro = "".join(f"<p>{esc(line)}</p>" for line in about["intro"])
@@ -418,7 +475,7 @@ def render_about() -> str:
     )
     jobs = "".join(
         f'<li><h3>{esc(job["org"])}</h3>'
-        + (f'<div class="meta">{esc(job["role"])}</div>' if job["role"] else "")
+        + f'<div class="meta">{esc(" ・ ".join(x for x in (job["role"], job["period"]) if x))}</div>'
         + f'<p>{esc(job["description"])}</p></li>'
         for job in about["background"]
     )
@@ -438,6 +495,10 @@ def render_about() -> str:
 <section aria-labelledby="background-title"><div class="wrap">
   <h2 id="background-title">我的背景</h2>
   <div class="about single"><article class="card"><ol class="timeline">{jobs}</ol></article></div>
+</div></section>
+<section aria-labelledby="creds-title"><div class="wrap">
+  <h2 id="creds-title">證照、訓練與學歷</h2>
+  <div class="about single"><article class="card">{credentials_html()}</article></div>
 </div></section>
 <section aria-labelledby="how-title"><div class="wrap">
   <h2 id="how-title">{esc(zh(about["title"]))}</h2>

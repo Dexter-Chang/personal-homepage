@@ -1,12 +1,15 @@
-/* C 珊瑚卡片：淺灰底、白色圓角卡片、珊瑚紅重點色；淺色／深色跟系統切換 */
+/* 單頁自然型：淺灰底、白色圓角卡片、磚橘重點色；淺色／深色跟系統切換 */
 :root {
   color-scheme: light dark;
-  --bg: #f4f6f8;
+  --bg: #f4f5f7;
   --card: #ffffff;
-  --ink: #22272e;
-  --soft: #4b5563;
-  --line: #d1d5db;
-  --acc: #b4372a;
+  --ink: #1c1f24;
+  --soft: #3a3f47;
+  --muted: #5b616b;
+  --line: #e1e4e9;
+  --acc: #b23c0a;
+  --warm: #f2a065;
+  --band-dark: #1c1f24;
   --acc-ink: #ffffff;
   --chip: #fdece8;
   --chip-ink: #8f2a20;
@@ -20,8 +23,11 @@
     --card: #212428;
     --ink: #eceef0;
     --soft: #b3b9c2;
+    --muted: #9aa1ab;
     --line: #4b5058;
-    --acc: #f08a7c;
+    --acc: #f2a065;
+    --warm: #f2a065;
+    --band-dark: #0f1114;
     --acc-ink: #17191c;
     --chip: #3a2220;
     --chip-ink: #f6b3a9;
@@ -238,3 +244,70 @@ section.note-group { padding-block: 24px; }
   .about { grid-template-columns: 2fr 1fr; align-items: start; }
   .article { padding: 44px 56px 56px; }
 }
+
+/* ===== 首頁（單頁自然型） ===== */
+.home-nav .wrap {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 4px 16px; padding-block: 10px;
+}
+.home-nav .brand { font-size: 18px; font-weight: 700; color: var(--ink); text-decoration: none; padding: 10px 0; }
+.home-nav nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.home-nav nav a {
+  display: inline-flex; align-items: center; min-height: 48px;
+  color: var(--soft); font-size: 16px; text-underline-offset: 4px;
+}
+.home-nav nav a:hover { color: var(--acc); }
+
+.home .intro { padding-block: 32px 24px; }
+.home .intro .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 28px 32px; }
+.home .intro img {
+  flex: none; width: 140px; height: 140px; object-fit: cover; border-radius: 50%;
+}
+.home .intro .wrap > div { flex: 1 1 420px; }
+.home .intro h1 { margin: 0; font-size: clamp(32px, 4.6vw, 48px); line-height: 1.25; font-weight: 700; }
+.home .intro .lead { margin: 14px 0 0; font-size: 19px; line-height: 1.75; color: var(--soft); max-width: 40em; }
+
+.home section { scroll-margin-top: 16px; }
+.home .eyebrow { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--acc); }
+.home h2 { font-size: 28px; }
+.home .grid + h2, .home .grid + .section-top { margin-top: 48px; }
+.home .grid.wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.home .card { border-radius: 16px; }
+.home .card .tag { font-size: 14px; font-weight: 700; color: var(--acc); }
+.home .card p { font-size: 16px; }
+
+.home .steps { list-style: none; margin: 0; padding: 0; }
+.home .steps .num { font-size: 28px; font-weight: 700; color: var(--acc); line-height: 1.2; }
+
+.home .band { background: var(--card); padding-block: 56px; }
+.home .roles { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.roles li { padding: 6px 16px; border-radius: 999px; background: var(--bg); font-size: 16px; }
+.roles.small li { font-size: 15px; padding: 4px 14px; }
+.home .resume-cols {
+  margin-top: 44px; display: grid; gap: 32px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+.home .resume-cols h2 { font-size: 24px; margin-bottom: 16px; }
+.history { list-style: none; margin: 0; padding: 4px 22px; background: var(--bg); border-radius: 16px; }
+.history li { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.history li:last-child { border-bottom: 0; }
+.history h3 { font-size: 17px; }
+.history p { margin: 4px 0 0; color: var(--soft); font-size: 15px; line-height: 1.65; }
+.history p.when, .when { color: var(--muted); font-size: 14px; }
+.plain .when { margin-left: 10px; }
+.home .skills { margin: 0; padding-left: 22px; color: var(--soft); line-height: 1.9; }
+.creds { margin-top: 28px; display: grid; gap: 10px; }
+.creds h3 { font-size: 17px; margin-top: 6px; }
+.creds .plain { list-style: none; margin: 0; padding: 0; color: var(--soft); display: grid; gap: 4px; }
+.about .creds { margin-top: 0; }
+.btn.line { border-color: var(--ink); color: var(--ink); background: transparent; font-weight: 500; }
+.home .band .btns { margin-top: 24px; }
+
+.home .dark { background: var(--band-dark); color: #ffffff; padding-block: 64px; text-align: center; }
+.home .dark .wrap { max-width: 760px; }
+.home .dark h2 { font-size: 30px; margin-bottom: 12px; }
+.home .dark p { margin: 0; color: #c9cdd4; font-size: 17px; }
+.home .dark .btns { margin-top: 24px; }
+.btn.warm { background: var(--warm); color: #1c1f24; }
+.home .dark .mail { margin-top: 12px; font-size: 16px; }
+.home + footer { padding-top: 22px; }

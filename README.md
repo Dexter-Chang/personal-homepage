@@ -40,7 +40,9 @@ docker run --rm -e PORT=8501 -p 8501:8501 personal-homepage
 
 ## 修改內容
 
-- 首頁文字：改 `content/site_content.py` 的 `zh` 欄位（`en` 目前沒有使用）。
+- 首頁（單頁自然型：開場、接案合作、示範作品、合作怎麼開始、經歷、聯絡）：改 `content/site_content.py` 的 `home`；示範作品卡片用 `repo` 對應 `projects` 取得技術標籤與線上試用連結。
+- 經歷、證照、訓練、學歷：改 `about` 的 `background`、`certs`、`training`、`education`（首頁與關於我共用）。依本人履歷資料填寫，不自行增改公司、職稱、期間。
+- 其他頁面文字：改 `content/site_content.py` 的 `zh` 欄位（`en` 目前沒有使用）。
 - 照片：替換 `public/profile.jpg` 後執行 `scripts/make_share_images.py`；臉部裁切範圍在腳本的 `FACE_BOX`。
 - 樣式：改 `web/style.css`。
 - 分享標題與描述：首頁取 `SITE_TITLE` 與 `seo.description`；筆記頁取筆記的 `title` 與 `summary`。
@@ -68,7 +70,6 @@ tags:
 
 - 網址是 `/notes/<slug>/`；slug 只能用小寫英文、數字與 `-`，不可重複。
 - `category` 必填：`ai`（AI 自動化）、`integration`（系統串接）、`data`（資料處理）、`security`（安全把關）。筆記頁依此分組；要改分類名稱或順序，改 `build_site.py` 的 `CATEGORIES`。
-- 首頁顯示哪幾篇由 `build_site.py` 的 `HOME_NOTE_SLUGS` 指定，不是照日期。列出的筆記不存在或是草稿時，建置會失敗。
 - `draft: true` 的筆記不發布。
 - frontmatter 只支援 `key: value` 與兩個空白開頭的 `- 項目` 清單。
 - 內文第一行若是和 `title` 相同的 `#` 標題，會自動省略（頁面已有標題）。
@@ -78,15 +79,16 @@ tags:
 
 舊 Streamlit 版的網址會 301 轉到新位置：`/notes?note=<slug>` → `/notes/<slug>/`、`/projects` → `/work/`。`/notes/`、`/about/` 現在是真正的頁面，不再轉址。規則由 `build_site.py` 依已發布的筆記產生，Caddyfile 匯入。
 
-## 設計規範（C 珊瑚卡片）
+## 設計規範（單頁自然型）
 
 | 項目 | 淺色 | 深色 |
 |---|---|---|
-| 背景 | `#F4F6F8` | `#17191C` |
+| 背景 | `#F4F5F7` | `#17191C` |
 | 卡片 | `#FFFFFF` | `#212428` |
-| 文字 | `#22272E` | `#ECEEF0` |
-| 次要文字 | `#4B5563` | `#B3B9C2` |
-| 重點色（珊瑚紅） | `#B4372A` | `#F08A7C` |
+| 文字 | `#1C1F24` | `#ECEEF0` |
+| 次要文字 | `#3A3F47` | `#B3B9C2` |
+| 重點色（磚橘） | `#B23C0A` | `#F2A065` |
+| 聯絡區深色底／按鈕 | `#1C1F24`／`#F2A065` | `#0F1114`／`#F2A065` |
 | 標籤底／字 | `#FDECE8`／`#8F2A20` | `#3A2220`／`#F6B3A9` |
 
 - 字型 Noto Sans TC（Google Fonts），內文 17px、行高 1.75；次要文字不低於 14px。
