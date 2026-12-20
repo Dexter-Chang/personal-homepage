@@ -46,6 +46,8 @@ LANG = "zh"
 SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 # 全部學習筆記的公開 repo（2026-12-13 改為公開）；設成 False 可隱藏筆記頁的入口按鈕
 NOTES_REPO_URL = "https://github.com/Dexter-Chang/tiger-notes-public"
+# GitProfile 技術作品頁（GitHub Pages）
+GITPROFILE_URL = "https://dexter-chang.github.io/"
 SHOW_NOTES_REPO = True
 # 筆記分類：左邊是 frontmatter 的 category 值，筆記頁依這裡的順序分組
 CATEGORIES = {
@@ -357,7 +359,7 @@ def render_index(notes: list[Note]) -> str:
   <h2 id="work-title">{esc(home["workTitle"])}</h2>
   <div class="grid">{services}</div>
 
-  <div class="section-top" id="demos"><h2 id="demos-title">{esc(home["demoTitle"])}</h2><a class="more" href="{esc(github_href())}">GitHub 主頁</a></div>
+  <div class="section-top" id="demos"><h2 id="demos-title">{esc(home["demoTitle"])}</h2><a class="more" href="{esc(GITPROFILE_URL)}">技術作品頁</a></div>
   <p class="section-lead">{esc(home["demoLead"])}</p>
   <div class="grid wide">{demos}</div>
 
@@ -405,7 +407,7 @@ def render_work() -> str:
 <section aria-labelledby="projects-title"><div class="wrap">
   <h2 id="projects-title" class="visually-hidden">作品列表</h2>
   <div class="grid">{"".join(project_card(p) for p in SITE_CONTENT["projects"])}</div>
-  <div class="btns start"><a class="btn sec" href="{esc(github_href())}">到 GitHub 主頁看更多</a></div>
+  <div class="btns start"><a class="btn sec" href="{esc(GITPROFILE_URL)}">看技術作品頁</a><a class="btn sec" href="{esc(github_href())}">GitHub 主頁</a></div>
 </div></section>
 <section id="services" aria-labelledby="services-title"><div class="wrap">
   <h2 id="services-title">{esc(zh(services["title"]))}</h2>
