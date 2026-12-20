@@ -149,6 +149,12 @@ h3 { margin: 0; font-size: 19px; line-height: 1.45; }
   align-self: flex-start; font-size: 14px; padding: 2px 10px; border-radius: 999px;
   background: var(--chip); color: var(--chip-ink);
 }
+/* 作品卡片：上方標籤一列；「示範了／適合」兩行說明 */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips .chip { align-self: auto; }
+.card p.fit { font-size: 15px; line-height: 1.65; }
+.card p.fit strong { color: var(--ink); font-weight: 700; }
+.grid + .btns { margin-top: 24px; }
 .meta { font-size: 15px; color: var(--soft); }
 .card .btns { margin-top: auto; padding-top: 6px; justify-content: stretch; }
 .card .btn { flex: 1; min-height: 48px; padding: 0 12px; }

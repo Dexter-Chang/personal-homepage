@@ -47,7 +47,6 @@ SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 # 全部學習筆記的公開 repo（2026-12-13 改為公開）；設成 False 可隱藏筆記頁的入口按鈕
 NOTES_REPO_URL = "https://github.com/Dexter-Chang/tiger-notes-public"
 SHOW_NOTES_REPO = True
-HOME_PROJECTS = 3  # 首頁精選作品數
 # 筆記分類：左邊是 frontmatter 的 category 值，筆記頁依這裡的順序分組
 CATEGORIES = {
     "ai": "AI 自動化",
@@ -254,6 +253,14 @@ def page_head(title: str, lead: str) -> str:
 </div></header>"""
 
 
+# 作品區的說明：講明是自己做的示範作品，避免被當成客戶專案
+DEMO_LEAD = "這些都是我自己做的示範作品，不是客戶專案。每個都附原始碼，其中幾個可以直接在網頁上試用。"
+
+
+def has_live_demo(project: dict) -> bool:
+    return any(zh(l["label"]) == "Live Demo" for l in project["links"])
+
+
 def project_card(project: dict) -> str:
     live = next((l["href"] for l in project["links"] if zh(l["label"]) == "Live Demo"), None)
     repo = next((l["href"] for l in project["links"] if "github.com" in l["href"]), None)
@@ -262,10 +269,17 @@ def project_card(project: dict) -> str:
         buttons.append(f'<a class="btn pri" href="{esc(live)}">線上試用</a>')
     if repo:
         buttons.append(f'<a class="btn sec" href="{esc(repo)}">看原始碼</a>')
-    chip = '<span class="chip">可線上試用</span>' if live else ""
+    chips = f'<span class="chip">{esc(zh(project["tag"]))}</span>'
+    if live:
+        chips += '<span class="chip">可線上試用</span>'
+    details = "".join(
+        f'<p class="fit"><strong>{label}</strong>{esc(zh(project[key]))}</p>'
+        for key, label in (("demonstrates", "示範了："), ("fit", "適合："))
+        if key in project
+    )
     return (
-        f'<article class="card">{chip}<h3>{esc(zh(project["title"]))}</h3>'
-        f'<p>{esc(zh(project["description"]))}</p>'
+        f'<article class="card"><div class="chips">{chips}</div><h3>{esc(zh(project["title"]))}</h3>'
+        f'<p>{esc(zh(project["description"]))}</p>{details}'
         f'<div class="meta">{esc(" · ".join(project["stack"]))}</div>'
         f'<div class="btns">{"".join(buttons)}</div></article>'
     )
@@ -309,10 +323,8 @@ def render_index(notes: list[Note]) -> str:
         for c in profile["focusCards"]
     )
     projects = SITE_CONTENT["projects"]
-    # 可以線上試用的作品排前面
-    featured = sorted(
-        projects, key=lambda p: not any(zh(l["label"]) == "Live Demo" for l in p["links"])
-    )[:HOME_PROJECTS]
+    # 可以線上試用的作品排前面；首頁放全部示範作品，招募方不用再點進作品頁
+    featured = sorted(projects, key=lambda p: not has_live_demo(p))
     body = f"""{nav("/")}
 <main id="main">
 <header class="hero"><div class="wrap"><div class="hero-card">
@@ -321,17 +333,18 @@ def render_index(notes: list[Note]) -> str:
   <h1>嗨，我是 Dexter</h1>
   <p class="lead">{esc(zh(profile["heroLead"]))}</p>
   <p class="lead">{esc(zh(profile["summary"]))}{esc(zh(profile["availability"]))}</p>
-  <div class="btns"><a class="btn pri" href="/work/">{esc(zh(profile["demoLinksTitle"]))}</a><a class="btn sec" href="mailto:{esc(contact["email"])}">寫信給我</a></div>
+  <div class="btns"><a class="btn pri" href="#demos">{esc(zh(profile["demoLinksTitle"]))}</a><a class="btn sec" href="mailto:{esc(contact["email"])}">寫信給我</a></div>
 </div></div></header>
+
+<section id="demos" aria-labelledby="work-title"><div class="wrap">
+  <div class="section-top"><h2 id="work-title">示範作品</h2><a class="more" href="{esc(github_href())}">GitHub 主頁</a></div>
+  <p class="section-lead">{DEMO_LEAD}</p>
+  <div class="grid">{"".join(project_card(p) for p in featured)}</div>
+</div></section>
 
 <section aria-labelledby="doing-title"><div class="wrap">
   <h2 id="doing-title">我在做的事</h2>
   <div class="grid">{focus_cards}</div>
-</div></section>
-
-<section aria-labelledby="work-title"><div class="wrap">
-  <div class="section-top"><h2 id="work-title">精選作品</h2><a class="more" href="/work/">看全部 {len(projects)} 個作品</a></div>
-  <div class="grid">{"".join(project_card(p) for p in featured)}</div>
 </div></section>
 
 <section aria-labelledby="notes-title"><div class="wrap">
@@ -350,17 +363,18 @@ def render_work() -> str:
     )
     body = f"""{nav("/work/")}
 <main id="main">
-{page_head("作品", "每個作品都附上原始碼，其中幾個可以直接在網頁上試用。")}
+{page_head("示範作品", DEMO_LEAD)}
 <section aria-labelledby="projects-title"><div class="wrap">
   <h2 id="projects-title" class="visually-hidden">作品列表</h2>
   <div class="grid">{"".join(project_card(p) for p in SITE_CONTENT["projects"])}</div>
+  <div class="btns start"><a class="btn sec" href="{esc(github_href())}">到 GitHub 主頁看更多</a></div>
 </div></section>
 <section id="services" aria-labelledby="services-title"><div class="wrap">
   <h2 id="services-title">{esc(zh(services["title"]))}</h2>
   <div class="grid">{service_cards}</div>
 </div></section>
 </main>"""
-    return page(f"作品｜{SITE_TITLE}", "Dexter 做過的作品，附原始碼，部分可以線上試用。", "/work/", body)
+    return page(f"示範作品｜{SITE_TITLE}", "Dexter 自己做的示範作品，附原始碼，部分可以線上試用。", "/work/", body)
 
 
 def render_notes_index(notes: list[Note]) -> str:
