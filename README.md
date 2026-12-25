@@ -1,104 +1,24 @@
-# Personal Homepage
+# 嗨，我是 Dexter 👋
 
-Dexter Chang 的個人網站（https://dexter.whotiger.com/），純 HTML／CSS 靜態網站：首頁、作品（`/work/`）、筆記（`/notes/`）、關於我（`/about/`）、聯絡我（`/contact/`），加上每篇筆記一頁。各頁共用同一個頁首（名字＋找我合作、看我的履歷、筆記），並標示目前所在頁面。內容集中在 Python 資料檔與 Markdown 筆記，由建置腳本產生 HTML，部署時以 Caddy 送出靜態檔。
+**AI 應用與自動化工程師**
 
-## 專案結構
+我想幫小團隊把每天重複的工作，變成會自己完成的流程。做過系統管理、網路、資安和軟體開發，現在專注在 AI 應用和流程自動化。
 
-```text
-content/site_content.py        個人介紹、服務、作品、合作方式、聯絡文字（網站只用 zh 中文）
-content/notes/*.md             筆記（frontmatter + Markdown）
-web/style.css                  樣式（設計規範見下方）
-web/favicon.svg                網站小圖示
-public/profile.jpg             原始照片
-public/avatar.jpg              首頁頭像（由 make_share_images.py 產生）
-public/og-image.png            分享預覽圖 1200×630（由 make_share_images.py 產生）
-scripts/build_site.py          建置：產生 dist/ 與 build/redirects.caddy
-scripts/make_share_images.py   換照片或改預覽圖時手動執行
-Caddyfile                      伺服器設定（監聽 PORT、安全標頭、舊網址轉址、404）
-Dockerfile                     兩階段：Python 建置 → Caddy 送檔
-requirements-build.txt         建置用套件（markdown，固定版本）
-```
+如果你有一直在重複做的手動作業，歡迎看看我做過的示範作品。
 
-`dist/` 與 `build/` 是建置產物，不進 git。
+## 從這裡開始
 
-## 本機預覽
+- 🌐 [dexter.whotiger.com](https://dexter.whotiger.com/)：我能幫你省下的事、合作怎麼開始、我的經歷
+- 🧰 [示範作品](https://dexter.whotiger.com/work/)：附原始碼，部分可以線上試用
+- 📝 [筆記](https://dexter.whotiger.com/notes/)：做東西時遇到的問題、怎麼查、怎麼解決
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
-.\.venv\Scripts\python.exe scripts/build_site.py
-```
+## 在別的地方找到我
 
-產生的 `dist/` 用 Docker 預覽最接近線上環境（轉址與 404 也會生效）：
+- GitHub：[Dexter-Chang](https://github.com/Dexter-Chang)，技術作品頁在 [dexter-chang.github.io](https://dexter-chang.github.io/)
+- LinkedIn：[dexterchang](https://www.linkedin.com/in/dexterchang/)
+- 學習手記：[WhoTiger 小虎](https://www.whotiger.com/)
+- 想一起做事？[寫信給我](https://dexter.whotiger.com/#contact)
 
-```powershell
-docker build -t personal-homepage .
-docker run --rm -e PORT=8501 -p 8501:8501 personal-homepage
-```
+## 關於這個 repo
 
-打開 `http://localhost:8501`。Railway 會以 `PORT` 環境變數指定埠號，Caddyfile 已照此設定。
-
-## 修改內容
-
-- 首頁（單頁自然型：開場、接案合作、示範作品、合作怎麼開始、經歷、聯絡）：改 `content/site_content.py` 的 `home`；示範作品卡片用 `repo` 對應 `projects` 取得技術標籤與線上試用連結。
-- 經歷、證照、訓練、學歷：改 `about` 的 `background`、`certs`、`training`、`education`（首頁與關於我共用）。依本人履歷資料填寫，不自行增改公司、職稱、期間。
-- 其他頁面文字：改 `content/site_content.py` 的 `zh` 欄位（`en` 目前沒有使用）。
-- 照片：替換 `public/profile.jpg` 後執行 `scripts/make_share_images.py`；臉部裁切範圍在腳本的 `FACE_BOX`。
-- 樣式：改 `web/style.css`。
-- 分享標題與描述：首頁取 `SITE_TITLE` 與 `seo.description`；筆記頁取筆記的 `title` 與 `summary`。
-
-## 新增筆記
-
-在 `content/notes/` 建立 UTF-8 的 `.md` 檔：
-
-```markdown
----
-title: 我的筆記
-summary: 這篇筆記的簡短介紹（也會當成分享描述）。
-date: 2026-10-26
-slug: my-note
-category: integration
-lang: zh
-tags:
-  - python
----
-
-# 我的筆記
-
-內文……
-```
-
-- 網址是 `/notes/<slug>/`；slug 只能用小寫英文、數字與 `-`，不可重複。
-- `category` 必填：`ai`（AI 自動化）、`integration`（系統串接）、`data`（資料處理）、`security`（安全把關）。筆記頁依此分組；要改分類名稱或順序，改 `build_site.py` 的 `CATEGORIES`。
-- `draft: true` 的筆記不發布。
-- frontmatter 只支援 `key: value` 與兩個空白開頭的 `- 項目` 清單。
-- 內文第一行若是和 `title` 相同的 `#` 標題，會自動省略（頁面已有標題）。
-- 不支援 Obsidian 的 `[[內部連結]]`，出現時建置會失敗並指出檔案。
-
-## 舊網址轉址
-
-舊 Streamlit 版的網址會 301 轉到新位置：`/notes?note=<slug>` → `/notes/<slug>/`、`/projects` → `/work/`。`/notes/`、`/about/` 現在是真正的頁面，不再轉址。規則由 `build_site.py` 依已發布的筆記產生，Caddyfile 匯入。
-
-## 設計規範（單頁自然型）
-
-| 項目 | 淺色 | 深色 |
-|---|---|---|
-| 背景 | `#F4F5F7` | `#17191C` |
-| 卡片 | `#FFFFFF` | `#212428` |
-| 文字 | `#1C1F24` | `#ECEEF0` |
-| 次要文字 | `#3A3F47` | `#B3B9C2` |
-| 重點色（磚橘） | `#B23C0A` | `#F2A065` |
-| 聯絡區深色底／按鈕 | `#1C1F24`／`#F2A065` | `#0F1114`／`#F2A065` |
-| 標籤底／字 | `#FDECE8`／`#8F2A20` | `#3A2220`／`#F6B3A9` |
-
-- 字型 Noto Sans TC（Google Fonts），內文 17px、行高 1.75；次要文字不低於 14px。
-- 卡片圓角 16px、按鈕 14px；可點區域至少 48px 高。
-- 淺色／深色以 `prefers-color-scheme` 跟系統切換。
-- 不用 JavaScript；CSP 設定 `script-src 'none'`，也不允許行內 `style=`，樣式一律寫在 `web/style.css`。
-
-## 手動檢查
-
-1. 首頁與每篇筆記在手機（375px）與桌機、淺色與深色都正常顯示。
-2. 原始碼有 `<title>`、`description` 與 `og:` 標籤（`curl` 即可確認）。
-3. 所有外部連結可開啟；舊網址轉址正確；不存在的網址顯示 404 頁。
-4. 草稿筆記沒有出現在列表，也沒有對應網址。
+這裡是我個人網站的原始碼，一個用 Python 建置的純 HTML／CSS 靜態網站。想了解檔案結構與運作方式，請看 [AGENTS.md](AGENTS.md)。
