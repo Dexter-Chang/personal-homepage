@@ -322,7 +322,7 @@ SITE_CONTENT = {
         "nav": [
             {"label": "找我合作", "href": "#work"},
             {"label": "看我的履歷", "href": "#resume"},
-            {"label": "筆記", "href": "/notes/"},
+            {"label": "筆記", "href": "https://www.whotiger.com/articles/"},
         ],
         "title": "嗨，我是 Dexter。",
         "lead": "我想幫小團隊把每天重複的工作，變成會自己完成的流程。做過系統管理、網路、資安和軟體開發，現在專注在 AI 應用和流程自動化，正在找接案和遠端工作的機會。",
