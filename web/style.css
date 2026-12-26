@@ -146,51 +146,11 @@ h3 { margin: 0; font-size: 19px; line-height: 1.45; }
 
 footer { padding: 16px 0 48px; color: var(--soft); font-size: 15px; text-align: center; }
 
-/* 筆記頁分類：上方跳轉連結與分組區塊 */
-.cat-links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-.cat-links a {
-  display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px;
-  border: 1.5px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none;
-}
-.cat-links a:hover { border-color: var(--soft); }
-.cat-links a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-section.note-group { padding-block: 24px; }
-
-/* 筆記文章頁 */
+/* 404 頁 */
 .article {
   background: var(--card); border-radius: var(--r); padding: 28px 22px 36px; margin-top: 4px;
 }
-.article .back { display: inline-flex; align-items: center; min-height: 48px; text-decoration: none; }
-.article header { margin-bottom: 24px; }
 .article h1 { margin: 4px 0 8px; font-size: clamp(26px, 3.6vw, 36px); line-height: 1.35; font-weight: 700; }
-.article .body { max-width: 40em; }
-.article .body h2 { margin: 36px 0 12px; font-size: 22px; }
-.article .body p, .article .body ul, .article .body ol { margin: 0 0 16px; }
-.article .body li + li { margin-top: 8px; }
-/* 文章開頭的重點摘要 */
-.article .body blockquote {
-  margin: 0 0 24px; padding: 14px 16px; background: var(--bg);
-  border-left: 4px solid var(--acc); border-radius: 0 12px 12px 0;
-}
-.article .body blockquote > :last-child { margin-bottom: 0; }
-.article .body code {
-  font-family: ui-monospace, Consolas, monospace; font-size: .9em;
-  background: var(--bg); padding: 1px 6px; border-radius: 6px;
-}
-.article .body pre {
-  background: var(--bg); padding: 16px; border-radius: 12px; overflow-x: auto; line-height: 1.6;
-}
-.article .body pre code { background: none; padding: 0; font-size: 15px; }
-/* 表格：手機寬度時可左右捲動，不撐破版面 */
-.article .body table {
-  display: block; overflow-x: auto; border-collapse: collapse; margin: 0 0 20px; font-size: 16px; line-height: 1.6;
-}
-.article .body th, .article .body td {
-  border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top;
-}
-.article .body th { background: var(--bg); font-weight: 700; white-space: nowrap; }
-.article .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.article .tags .chip { align-self: auto; }
 
 @media (min-width: 860px) {
   .about { grid-template-columns: 2fr 1fr; align-items: start; }
@@ -212,11 +172,6 @@ section.note-group { padding-block: 24px; }
 /* 目前所在的頁面：重點色粗體 */
 .home-nav nav a[aria-current="page"] { color: var(--acc); font-weight: 700; text-decoration-thickness: 2px; }
 .home-nav { border-bottom: 1px solid var(--line); }
-
-/* 筆記頁：標題下方的「全部學習筆記」入口 */
-.notes-more { margin-bottom: 16px; }
-.notes-more p { margin: 0; color: var(--soft); }
-.notes-more .btns { margin-top: 12px; }
 
 .home .intro { padding-block: 32px 24px; }
 .home .intro .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 28px 32px; }

@@ -10,7 +10,7 @@
 
 - 🌐 [dexter.whotiger.com](https://dexter.whotiger.com/)：我能幫你省下的事、合作怎麼開始、我的經歷
 - 🧰 [示範作品](https://dexter.whotiger.com/work/)：附原始碼，部分可以線上試用
-- 📝 [筆記](https://dexter.whotiger.com/notes/)：做東西時遇到的問題、怎麼查、怎麼解決
+- 📝 [筆記](https://www.whotiger.com/articles/)：做東西時遇到的問題、怎麼查、怎麼解決
 
 ## 在別的地方找到我
 

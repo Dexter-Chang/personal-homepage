@@ -18,7 +18,7 @@
 	}
 	header /assets/* Cache-Control "public, max-age=86400"
 
-	# 舊 Streamlit 網址轉址（由 scripts/build_site.py 依筆記清單產生）
+	# 舊網址轉址，含搬到品牌頁的文章（由 scripts/build_site.py 產生）
 	import /etc/caddy/redirects.caddy
 
 	file_server
